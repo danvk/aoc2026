@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 
 import fileinput
+import itertools
 
 grid = set()
 
@@ -24,3 +25,21 @@ for x1, y1 in grid:
 
 # 688 is too high
 print(f'{part1=}')
+
+# Each pair of trees defines a rotated rectangle.
+part2 = set()
+for (x1, y1), (x2, y2) in itertools.combinations(grid, 2):
+    dx = x2 - x1
+    dy = y2 - y1
+    x3, y3 = x1 - dy, y1 + dx
+    x4, y4 = x2 - dy, y2 + dx
+
+    # print(f'{x1},{y1} {x2},{y2} -> {x3},{y3} {x4},{y4}')
+
+    if (x3, y3) in grid and (x4, y4) in grid:
+        rect = [(x1, y1), (x2, y2), (x3, y3), (x4, y4)]
+        rect.sort()
+        k1, k2, _, _ = rect
+        part2.add((k1, k2))
+
+print(f'{len(part2)}')
