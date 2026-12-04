@@ -233,3 +233,4 @@ models/keymap_region_unet.last.pt
 models/keymap_region_unet.history.json
 
 input
+scripts/cookie.sh
