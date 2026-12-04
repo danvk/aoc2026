@@ -4,10 +4,7 @@ import fileinput
 
 # 7202 is too low
 
-part1 = 0
-for line in fileinput.input():
-    line = line.strip()
-
+def num_instrs(line: str):
     success = True
     for n in range(1, len(line) + 1):
         idx_to_char = {}
@@ -24,10 +21,18 @@ for line in fileinput.input():
                 break
         if success:
             # print(f'{line} {n}')
-            part1 += n
-            break
+            return n
 
     if not success:
         print(f'{line} fail')
 
+part1 = 0
+part2_code = ''
+for line in fileinput.input():
+    line = line.strip()
+    part1 += num_instrs(line)
+    part2_code += line
+
+
 print(part1)
+print(num_instrs(part2_code))
