@@ -13,11 +13,11 @@ url="https://adventofcode.com/$year/day/$day"
 cat <<END > $py_file
 #!/usr/bin/env python
 # $url
-from collections import Counter
 import fileinput
 
-inp = next(line.strip() for line in fileinput.input())
-print(inp)
+for line in fileinput.input():
+    line = line.strip()
+    print(line)
 END
 chmod +x $py_file
 
