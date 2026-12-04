@@ -8,7 +8,8 @@ part1 = 0
 for line in fileinput.input():
     line = line.strip()
 
-    for n in range(1, len(line)):
+    success = True
+    for n in range(1, len(line) + 1):
         idx_to_char = {}
         success = True
         for i, c in enumerate(line):
@@ -22,8 +23,11 @@ for line in fileinput.input():
                 success = False
                 break
         if success:
-            print(f'{line} {n}')
+            # print(f'{line} {n}')
             part1 += n
             break
+
+    if not success:
+        print(f'{line} fail')
 
 print(part1)
