@@ -64,8 +64,26 @@ for i in range(3):
                 nf.add(nv)
     reachable.update(nf)
     fringe = nf
-    print(fringe)
+    # print(fringe)
 
-print(reachable)
-print(len(reachable))
-print(sum(reachable))
+# print(reachable)
+# print(len(reachable))
+print('part 1', sum(reachable))
+
+
+reachable = {0}
+fringe = set(reachable)
+while fringe:
+    nf = set()
+    for val in fringe:
+        for cmd in commands:
+            nv = run_command(cmd, val)
+            if nv not in reachable and nv < 10_000:
+                nf.add(nv)
+    reachable.update(nf)
+    fringe = nf
+
+# print(reachable)
+# print(len(reachable))
+print('part 2', sum(reachable))
+
