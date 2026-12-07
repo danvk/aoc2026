@@ -1,0 +1,78 @@
+#!/usr/bin/env python
+# https://adventofcode.com/2026/day/7
+from collections import defaultdict
+import fileinput
+
+"""
+A is at 10606,13707
+B is +17,-161 from A
+C is -91,+60 from D
+E is at 10379,13888
+G is +0,-0 from H
+SHOVEL is between F and C
+F is at 9960,13817
+D is between E and B
+"""
+
+instrs = {}
+locs = {}
+deps = defaultdict(list)
+
+for line in fileinput.input():
+    line = line.strip()
+
+    if 'is at' in line:
+        name, rest = line.split(' is at ')
+        x, y = [int(v) for v in rest.split(',')]
+        instrs[name] = ('at', (x, y))
+    elif ' from ' in line:
+        name, rest = line.split(' is ')
+        coords, target = rest.split(' from ')
+        dx, dy = [int(v) for v in coords.split(',')]
+        instrs[name] = ('from', target, (dx, dy))
+        deps[target].append(name)
+    elif ' is between ' in line:
+        name, rest = line.split(' is between ')
+        a, b = rest.split(' and ')
+        instrs[name] = ('between', a, b)
+        deps[a].append(name)
+        deps[b].append(name)
+    else:
+        assert False, line
+
+
+# deque would be better
+fringe = [k for k, v in instrs.items() if v[0] == 'at']
+while fringe:
+    v = fringe[0]
+    fringe = fringe[1:]
+    instr = instrs[v]
+    if v in locs:
+        continue
+    op = instr[0]
+    is_filled = False
+    if op == 'at':
+        _, pos = instr
+        is_filled = True
+        locs[v] = pos
+    elif op == 'from':
+        _, target, (dx, dy) = instr
+        if target in locs:
+            tx, ty = locs[target]
+            x, y = tx + dx, ty + dy
+            is_filled = True
+            locs[v] = (x, y)
+    elif op == 'between':
+        _, t1, t2 = instr
+        if t1 in locs and t2 in locs:
+            x1, y1 = locs[t1]
+            x2, y2 = locs[t2]
+            x, y = (x1 + x2) / 2, (y1 + y2) / 2
+            locs[v] = (x, y)
+            is_filled = True
+    else:
+        assert False, instr
+
+    if is_filled:
+        print(f'{v} -> {locs[v]}')
+        fringe += deps[v]
