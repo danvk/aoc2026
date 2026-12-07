@@ -22,6 +22,7 @@ for line in fileinput.input():
     line = line.strip()
 
     instr = None
+    rev_instr = None
     if 'is at' in line:
         name, rest = line.split(' is at ')
         x, y = [int(v) for v in rest.split(',')]
@@ -31,6 +32,9 @@ for line in fileinput.input():
         coords, target = rest.split(' from ')
         dx, dy = [int(v) for v in coords.split(',')]
         instr = ('from', target, (dx, dy))
+        deps[name].append(target)
+        rev_instr = ('from', name, (-dx, -dy))
+        instrs[target].append(rev_instr)
         deps[target].append(name)
     elif ' is between ' in line:
         name, rest = line.split(' is between ')
@@ -80,14 +84,14 @@ while fringe:
             assert False, instr
 
         if is_filled:
-            print(f'{v} -> {locs[v]}')
+            # print(f'{v} -> {locs[v]}')
             fringe += deps[v]
             break
 
-# print(f'SHOVEL: {locs["SHOVEL"]}')
-print(f'X: {locs["X"]}')
+print(f'SHOVEL: {locs["SHOVEL"]}')
+# print(f'X: {locs["X"]}')
 
 # 401 items are missing.
-# missing = [k for k in instrs if k not in locs]
+missing = [k for k in instrs if k not in locs]
 # print(missing)
-# print(len(missing))
+print(len(missing))
