@@ -14,15 +14,12 @@ F is at 9960,13817
 D is between E and B
 """
 
-instrs = defaultdict(list)
-locs = {}
-deps = defaultdict(list)
+all_instrs = []
 
 for line in fileinput.input():
     line = line.strip()
 
     instr = None
-    rev_instr = None
     if 'is at' in line:
         name, rest = line.split(' is at ')
         x, y = [int(v) for v in rest.split(',')]
@@ -32,19 +29,63 @@ for line in fileinput.input():
         coords, target = rest.split(' from ')
         dx, dy = [int(v) for v in coords.split(',')]
         instr = ('from', target, (dx, dy))
-        deps[name].append(target)
-        rev_instr = ('from', name, (-dx, -dy))
-        instrs[target].append(rev_instr)
-        deps[target].append(name)
     elif ' is between ' in line:
         name, rest = line.split(' is between ')
         a, b = rest.split(' and ')
         instr = ('between', a, b)
-        deps[a].append(name)
-        deps[b].append(name)
     else:
         assert False, line
+
+    all_instrs.append((name, instr))
+
+print(f'{len(all_instrs)=}')
+
+rev_instrs = []
+for name, instr in all_instrs:
+    op = instr[0]
+    if op == 'from':
+        _, target, (dx, dy) = instr
+        rev_instrs.append((target, ('from', name, (-dx, -dy))))
+    elif op == 'between':
+        mid = name
+        _, a, b = instr
+        # mid is between a and b
+        # mid = (a + b) / 2
+        # a = 2 * mid - b
+        # b = 2 * mid - a
+        rev_instrs.append((a, ('over', mid, b)))
+        rev_instrs.append((b, ('over', mid, a)))
+
+all_instrs += rev_instrs
+
+instrs = defaultdict(list)
+locs = {}
+deps = defaultdict(list)
+
+print(f'{len(rev_instrs)=}')
+print(f'{len(all_instrs)=}')
+
+for name, instr in all_instrs:
     instrs[name].append(instr)
+    op = instr[0]
+    if op == 'from':
+        _, target, _ = instr
+        deps[target].append(name)
+    elif op == 'between' or op == 'over':
+        _, a, b = instr
+        deps[a].append(name)
+        deps[b].append(name)
+
+"""
+for name, name_instrs in instrs.items():
+    if len(name_instrs) == 1:
+        print(name, name_instrs[0])
+    else:
+        print(name)
+        for ni in name_instrs:
+            print(f'  {ni}')
+print('---')
+"""
 
 # len(dupes)=180
 # print(dupes)
@@ -80,18 +121,31 @@ while fringe:
                 x, y = (x1 + x2) // 2, (y1 + y2) // 2
                 locs[v] = (x, y)
                 is_filled = True
+        elif op == 'over':
+            _, mid, b = instr
+            if mid in locs and b in locs:
+                mx, my = locs[mid]
+                bx, by = locs[b]
+                # a = 2 * mid - b
+                x, y = 2*mx - bx, 2*my - by
+                print(f'filled via over: {v}')
+                locs[v] = (x, y)
+                is_filled = True
         else:
             assert False, instr
 
         if is_filled:
             # print(f'{v} -> {locs[v]}')
             fringe += deps[v]
-            break
 
 print(f'SHOVEL: {locs["SHOVEL"]}')
-# print(f'X: {locs["X"]}')
 
+# for k, pos in sorted(locs.items()):
+#     print(f'{k} {pos}')
+
+print(f'{len(locs)=}')
 # 401 items are missing.
 missing = [k for k in instrs if k not in locs]
 # print(missing)
 print(len(missing))
+print(f'X: {locs["X"]}')
