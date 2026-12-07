@@ -79,6 +79,7 @@ for i, k in enumerate(corners):
                 seen.add(v)
             maxx = max(x for (x, y) in grid)
             print(maxx)
+            num_to_cell = {}
             for y in range(1, maxx+1):
                 for x in range(maxx+1):
                     v = grid[(x, y-1)]
@@ -88,9 +89,20 @@ for i, k in enumerate(corners):
                     grid[(x, y)] = vs[0]
                     seen.add(vs[0])
 
-                    if vs[0] in (2026, 1, 2, 3):
-                        print(f'{vs[0]}: {x},{y}')
+                    num_to_cell[vs[0]] = (x, y)
             assert len(seen) == len(adj)
+            onex, oney = num_to_cell[1]
+            twox, twoy = num_to_cell[2]
+            if onex - twox == 47 - 29 and twoy - oney == 59 - 30:
+                for n in [1, 2, 3, 2026]:
+                    print(f'{n}: {num_to_cell[n]}')
 
             # now work down using the adjacency data
             # print(f'{k}->{k2}: {ds[k2]}, {path(k2, prevs)}')
+
+"""
+1: (27, 4) -> 47, 30 +20, +26
+2: (9, 33) -> 29, 59
+3: (36, 9)
+2026: (13, 12) -> 33,38
+"""
