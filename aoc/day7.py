@@ -18,28 +18,37 @@ instrs = {}
 locs = {}
 deps = defaultdict(list)
 
+dupes = []
 for line in fileinput.input():
     line = line.strip()
 
+    instr = None
     if 'is at' in line:
         name, rest = line.split(' is at ')
         x, y = [int(v) for v in rest.split(',')]
-        instrs[name] = ('at', (x, y))
+        instr = ('at', (x, y))
     elif ' from ' in line:
         name, rest = line.split(' is ')
         coords, target = rest.split(' from ')
         dx, dy = [int(v) for v in coords.split(',')]
-        instrs[name] = ('from', target, (dx, dy))
+        instr = ('from', target, (dx, dy))
         deps[target].append(name)
     elif ' is between ' in line:
         name, rest = line.split(' is between ')
         a, b = rest.split(' and ')
-        instrs[name] = ('between', a, b)
+        instr = ('between', a, b)
         deps[a].append(name)
         deps[b].append(name)
     else:
         assert False, line
+    if name in instrs:
+        dupes.append(name)
+    else:
+        instrs[name] = instr
 
+# len(dupes)=180
+print(dupes)
+print(f'{len(dupes)=}')
 
 # deque would be better
 fringe = [k for k, v in instrs.items() if v[0] == 'at']
@@ -76,3 +85,11 @@ while fringe:
     if is_filled:
         print(f'{v} -> {locs[v]}')
         fringe += deps[v]
+
+# print(f'SHOVEL: {locs["SHOVEL"]}')
+print(f'X: {locs["X"]}')
+
+# 401 items are missing.
+missing = [k for k in instrs if k not in locs]
+print(missing)
+print(len(missing))
