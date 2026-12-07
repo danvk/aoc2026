@@ -14,11 +14,10 @@ F is at 9960,13817
 D is between E and B
 """
 
-instrs = {}
+instrs = defaultdict(list)
 locs = {}
 deps = defaultdict(list)
 
-dupes = []
 for line in fileinput.input():
     line = line.strip()
 
@@ -41,55 +40,54 @@ for line in fileinput.input():
         deps[b].append(name)
     else:
         assert False, line
-    if name in instrs:
-        dupes.append(name)
-    else:
-        instrs[name] = instr
+    instrs[name].append(instr)
 
 # len(dupes)=180
-print(dupes)
-print(f'{len(dupes)=}')
+# print(dupes)
+# print(f'{len(dupes)=}')
 
 # deque would be better
-fringe = [k for k, v in instrs.items() if v[0] == 'at']
+fringe = [k for k, vs in instrs.items() for v in vs if v[0] == 'at']
 while fringe:
     v = fringe[0]
     fringe = fringe[1:]
-    instr = instrs[v]
     if v in locs:
         continue
-    op = instr[0]
-    is_filled = False
-    if op == 'at':
-        _, pos = instr
-        is_filled = True
-        locs[v] = pos
-    elif op == 'from':
-        _, target, (dx, dy) = instr
-        if target in locs:
-            tx, ty = locs[target]
-            x, y = tx + dx, ty + dy
+    all_instrs = instrs[v]
+    for instr in all_instrs:
+        op = instr[0]
+        is_filled = False
+        if op == 'at':
+            _, pos = instr
             is_filled = True
-            locs[v] = (x, y)
-    elif op == 'between':
-        _, t1, t2 = instr
-        if t1 in locs and t2 in locs:
-            x1, y1 = locs[t1]
-            x2, y2 = locs[t2]
-            x, y = (x1 + x2) / 2, (y1 + y2) / 2
-            locs[v] = (x, y)
-            is_filled = True
-    else:
-        assert False, instr
+            locs[v] = pos
+        elif op == 'from':
+            _, target, (dx, dy) = instr
+            if target in locs:
+                tx, ty = locs[target]
+                x, y = tx + dx, ty + dy
+                is_filled = True
+                locs[v] = (x, y)
+        elif op == 'between':
+            _, t1, t2 = instr
+            if t1 in locs and t2 in locs:
+                x1, y1 = locs[t1]
+                x2, y2 = locs[t2]
+                x, y = (x1 + x2) // 2, (y1 + y2) // 2
+                locs[v] = (x, y)
+                is_filled = True
+        else:
+            assert False, instr
 
-    if is_filled:
-        print(f'{v} -> {locs[v]}')
-        fringe += deps[v]
+        if is_filled:
+            print(f'{v} -> {locs[v]}')
+            fringe += deps[v]
+            break
 
 # print(f'SHOVEL: {locs["SHOVEL"]}')
 print(f'X: {locs["X"]}')
 
 # 401 items are missing.
-missing = [k for k in instrs if k not in locs]
-print(missing)
-print(len(missing))
+# missing = [k for k in instrs if k not in locs]
+# print(missing)
+# print(len(missing))
