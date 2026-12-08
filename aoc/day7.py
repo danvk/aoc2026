@@ -149,3 +149,6 @@ missing = [k for k in instrs if k not in locs]
 # print(missing)
 print(len(missing))
 print(f'X: {locs["X"]}')
+
+# next: print out remaining instructions with coords filled in?
+#       I feel like I have it, but there must be a bug.
