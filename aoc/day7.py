@@ -76,6 +76,27 @@ for name, name_instrs in instrs.items():
             # a = b + (bx - ax, by - ay)
             trans_instrs.append((a, ('from', b, (bx - ax, by - ay))))
 
+    between_instrs = [i for i in name_instrs if i[0] == 'between']
+    for i, instr_a in enumerate(between_instrs):
+        _, a1, a2 = instr_a
+        for j, instr_b in enumerate(between_instrs):
+            if i == j:
+                continue
+            _, b1, b2 = instr_b
+
+            if a1 == b1:
+                trans_instrs.append((a2, ('from', b2, (0,0))))
+                trans_instrs.append((b2, ('from', a2, (0,0))))
+            if a2 == b2:
+                trans_instrs.append((a1, ('from', b1, (0,0))))
+                trans_instrs.append((b1, ('from', a1, (0,0))))
+            if a1 == b2:
+                trans_instrs.append((a2, ('from', b1, (0,0))))
+                trans_instrs.append((b1, ('from', a2, (0,0))))
+            if a2 == b1:
+                trans_instrs.append((a1, ('from', b2, (0,0))))
+                trans_instrs.append((b2, ('from', a1, (0,0))))
+
 all_instrs += trans_instrs
 print(f'{len(trans_instrs)=}')
 
@@ -169,7 +190,7 @@ print(f'{len(locs)=}')
 missing = [k for k in instrs if k not in locs]
 # print(missing)
 print(len(missing))
-# print(f'X: {locs["X"]}')
+print(f'X: {locs["X"]}')
 
 
 def fill_str(instr):
@@ -196,3 +217,10 @@ for name, name_instrs in sorted(instrs.items()):
 # we can derive:
 #  PVD is (x, y) from BTMM
 # and the reverse
+
+# From this rule:
+# SWJM
+#  ['between', 'GB', 'CCRKV']
+#  ['between', 'KDB', 'GB']
+#
+# we can derive that KDB == CCRKV
