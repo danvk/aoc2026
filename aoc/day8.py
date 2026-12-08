@@ -38,3 +38,6 @@ for i in range(1, 1000):
     if len(seed) >= start + length:
         print(seed[start-1:start+length-1])
         break
+
+# 100 trillion
+# 100_000_000_000_000

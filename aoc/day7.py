@@ -59,6 +59,27 @@ for name, instr in all_instrs:
 all_instrs += rev_instrs
 
 instrs = defaultdict(list)
+for name, instr in all_instrs:
+    instrs[name].append(instr)
+
+trans_instrs = []
+for name, name_instrs in instrs.items():
+    from_instrs = [i for i in name_instrs if i[0] == 'from']
+    for i, instr_a in enumerate(from_instrs):
+        _, a, (ax, ay) = instr_a
+        for j, instr_b in enumerate(from_instrs):
+            if i == j:
+                continue
+            _, b, (bx, by) = instr_b
+            # name = a + (ax, ay)
+            # name = b + (bx, by)
+            # a = b + (bx - ax, by - ay)
+            trans_instrs.append((a, ('from', b, (bx - ax, by - ay))))
+
+all_instrs += trans_instrs
+print(f'{len(trans_instrs)=}')
+
+instrs = defaultdict(list)
 locs = {}
 deps = defaultdict(list)
 
@@ -148,7 +169,30 @@ print(f'{len(locs)=}')
 missing = [k for k in instrs if k not in locs]
 # print(missing)
 print(len(missing))
-print(f'X: {locs["X"]}')
+# print(f'X: {locs["X"]}')
+
+
+def fill_str(instr):
+    return [str(locs[n]) if n in locs else n for n in list(instr)]
+
+for name, name_instrs in sorted(instrs.items()):
+    if name in locs:
+        continue
+    if len(name_instrs) == 1:
+        print(name, fill_str(name_instrs[0]))
+    else:
+        print(name)
+        for ni in name_instrs:
+            print(f'  {fill_str(ni)}')
+
 
 # next: print out remaining instructions with coords filled in?
 #       I feel like I have it, but there must be a bug.
+
+# From this rule:
+# WKGRVQ
+#  ['from', 'PVD', (148, 326)]
+#  ['from', 'BTMM', (36, 45)]
+# we can derive:
+#  PVD is (x, y) from BTMM
+# and the reverse
