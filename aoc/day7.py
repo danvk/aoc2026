@@ -40,65 +40,68 @@ for line in fileinput.input():
 
 print(f'{len(all_instrs)=}')
 
-rev_instrs = []
-for name, instr in all_instrs:
-    op = instr[0]
-    if op == 'from':
-        _, target, (dx, dy) = instr
-        rev_instrs.append((target, ('from', name, (-dx, -dy))))
-    elif op == 'between':
-        mid = name
-        _, a, b = instr
-        # mid is between a and b
-        # mid = (a + b) / 2
-        # a = 2 * mid - b
-        # b = 2 * mid - a
-        rev_instrs.append((a, ('over', mid, b)))
-        rev_instrs.append((b, ('over', mid, a)))
+for i in range(100):
+    rev_instrs = []
+    for name, instr in all_instrs:
+        op = instr[0]
+        if op == 'from':
+            _, target, (dx, dy) = instr
+            rev_instrs.append((target, ('from', name, (-dx, -dy))))
+        elif op == 'between':
+            mid = name
+            _, a, b = instr
+            # mid is between a and b
+            # mid = (a + b) / 2
+            # a = 2 * mid - b
+            # b = 2 * mid - a
+            rev_instrs.append((a, ('over', mid, b)))
+            rev_instrs.append((b, ('over', mid, a)))
 
-all_instrs += rev_instrs
+    all_instrs += rev_instrs
 
-instrs = defaultdict(list)
-for name, instr in all_instrs:
-    instrs[name].append(instr)
+    instrs = defaultdict(list)
+    for name, instr in all_instrs:
+        instrs[name].append(instr)
 
-trans_instrs = []
-for name, name_instrs in instrs.items():
-    from_instrs = [i for i in name_instrs if i[0] == 'from']
-    for i, instr_a in enumerate(from_instrs):
-        _, a, (ax, ay) = instr_a
-        for j, instr_b in enumerate(from_instrs):
-            if i == j:
-                continue
-            _, b, (bx, by) = instr_b
-            # name = a + (ax, ay)
-            # name = b + (bx, by)
-            # a = b + (bx - ax, by - ay)
-            trans_instrs.append((a, ('from', b, (bx - ax, by - ay))))
+    trans_instrs = []
+    for name, name_instrs in instrs.items():
+        from_instrs = [i for i in name_instrs if i[0] == 'from']
+        for i, instr_a in enumerate(from_instrs):
+            _, a, (ax, ay) = instr_a
+            for j, instr_b in enumerate(from_instrs):
+                if i == j:
+                    continue
+                _, b, (bx, by) = instr_b
+                # name = a + (ax, ay)
+                # name = b + (bx, by)
+                # a = b + (bx - ax, by - ay)
+                trans_instrs.append((a, ('from', b, (bx - ax, by - ay))))
 
-    between_instrs = [i for i in name_instrs if i[0] == 'between']
-    for i, instr_a in enumerate(between_instrs):
-        _, a1, a2 = instr_a
-        for j, instr_b in enumerate(between_instrs):
-            if i == j:
-                continue
-            _, b1, b2 = instr_b
+        for instr_type in ('between', 'over'):
+            between_instrs = [i for i in name_instrs if i[0] == instr_type]
+            for i, instr_a in enumerate(between_instrs):
+                _, a1, a2 = instr_a
+                for j, instr_b in enumerate(between_instrs):
+                    if i == j:
+                        continue
+                    _, b1, b2 = instr_b
 
-            if a1 == b1:
-                trans_instrs.append((a2, ('from', b2, (0,0))))
-                trans_instrs.append((b2, ('from', a2, (0,0))))
-            if a2 == b2:
-                trans_instrs.append((a1, ('from', b1, (0,0))))
-                trans_instrs.append((b1, ('from', a1, (0,0))))
-            if a1 == b2:
-                trans_instrs.append((a2, ('from', b1, (0,0))))
-                trans_instrs.append((b1, ('from', a2, (0,0))))
-            if a2 == b1:
-                trans_instrs.append((a1, ('from', b2, (0,0))))
-                trans_instrs.append((b2, ('from', a1, (0,0))))
-
-all_instrs += trans_instrs
-print(f'{len(trans_instrs)=}')
+                    if a1 == b1:
+                        trans_instrs.append((a2, ('from', b2, (0,0))))
+                        trans_instrs.append((b2, ('from', a2, (0,0))))
+                    if a2 == b2:
+                        trans_instrs.append((a1, ('from', b1, (0,0))))
+                        trans_instrs.append((b1, ('from', a1, (0,0))))
+                    if a1 == b2:
+                        trans_instrs.append((a2, ('from', b1, (0,0))))
+                        trans_instrs.append((b1, ('from', a2, (0,0))))
+                    if a2 == b1:
+                        trans_instrs.append((a1, ('from', b2, (0,0))))
+                        trans_instrs.append((b2, ('from', a1, (0,0))))
+    all_instrs += trans_instrs
+    print(f'{len(trans_instrs)=}')
+    all_instrs = list(set(all_instrs))
+    print(f'{len(all_instrs)=}')
 
 instrs = defaultdict(list)
 locs = {}
@@ -133,9 +136,18 @@ print('---')
 # print(dupes)
 # print(f'{len(dupes)=}')
 
+num_instrs = len(instrs)
+
 # deque would be better
 fringe = [k for k, vs in instrs.items() for v in vs if v[0] == 'at']
+last_count = 0
 while fringe:
+    if last_count != len(locs):
+        print(f'{len(locs)} / {num_instrs} locations found, {len(fringe)=}')
+        last_count = len(locs)
+        if 'X' in locs:
+            print(locs['X'])
+            break
     v = fringe[0]
     fringe = fringe[1:]
     if v in locs:
@@ -179,6 +191,7 @@ while fringe:
         if is_filled:
             # print(f'{v} -> {locs[v]}')
             fringe += deps[v]
+            fringe = list(set(fringe))
 
 print(f'SHOVEL: {locs["SHOVEL"]}')
 
@@ -189,8 +202,7 @@ print(f'{len(locs)=}')
 # 401 items are missing.
 missing = [k for k in instrs if k not in locs]
 # print(missing)
-print(len(missing))
-print(f'X: {locs["X"]}')
+print(f'{len(missing)=}')
 
 
 def fill_str(instr):
@@ -205,6 +217,9 @@ for name, name_instrs in sorted(instrs.items()):
         print(name)
         for ni in name_instrs:
             print(f'  {fill_str(ni)}')
+
+
+print(f'X: {locs["X"]}')
 
 
 # next: print out remaining instructions with coords filled in?
