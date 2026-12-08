@@ -58,10 +58,6 @@ while True:
         break
     n += 1
 
-print(len(ranges))
-print(ranges[-1])
-print(ranges[0:10])
-
 def read(n: int):
     if n < len(init_seed):
         return init_seed[n]
@@ -72,14 +68,13 @@ def read(n: int):
             return read(pos)
     assert False, n
 
-# for i in range(20):
-#     print(i, read(i))
-
+# part 1
 password = ''
 for n in range(init_start - 1, init_start + length - 1):
     password += read(n)
 print(password)
 
+# part 2
 password = ''
 for n in range(start - 1, start + length - 1):
     password += read(n)
