@@ -1,7 +1,8 @@
 #!/usr/bin/env python
 # https://adventofcode.com/2026/day/7
-from collections import defaultdict
 import fileinput
+
+import numpy as np
 
 """
 A is at 10606,13707
@@ -40,202 +41,49 @@ for line in fileinput.input():
 
 print(f'{len(all_instrs)=}')
 
-for i in range(100):
-    rev_instrs = []
-    for name, instr in all_instrs:
-        op = instr[0]
-        if op == 'from':
-            _, target, (dx, dy) = instr
-            rev_instrs.append((target, ('from', name, (-dx, -dy))))
-        elif op == 'between':
-            mid = name
-            _, a, b = instr
-            # mid is between a and b
-            # mid = (a + b) / 2
-            # a = 2 * mid - b
-            # b = 2 * mid - a
-            rev_instrs.append((a, ('over', mid, b)))
-            rev_instrs.append((b, ('over', mid, a)))
+# Each variable is a column. x and y are independent, so they share the same
+# coefficient matrix A and differ only in the right-hand side (two columns of b).
+names = sorted({name for name, _ in all_instrs} | {
+    n for _, instr in all_instrs for n in instr[1:] if isinstance(n, str)
+})
+idx = {name: i for i, name in enumerate(names)}
+print(f'{len(names)=}')
 
-    all_instrs += rev_instrs
+A = np.zeros((len(all_instrs), len(names)))
+b = np.zeros((len(all_instrs), 2))
 
-    instrs = defaultdict(list)
-    for name, instr in all_instrs:
-        instrs[name].append(instr)
-
-    trans_instrs = []
-    for name, name_instrs in instrs.items():
-        from_instrs = [i for i in name_instrs if i[0] == 'from']
-        for i, instr_a in enumerate(from_instrs):
-            _, a, (ax, ay) = instr_a
-            for j, instr_b in enumerate(from_instrs):
-                if i == j:
-                    continue
-                _, b, (bx, by) = instr_b
-                # name = a + (ax, ay)
-                # name = b + (bx, by)
-                # a = b + (bx - ax, by - ay)
-                trans_instrs.append((a, ('from', b, (bx - ax, by - ay))))
-
-        for instr_type in ('between', 'over'):
-            between_instrs = [i for i in name_instrs if i[0] == instr_type]
-            for i, instr_a in enumerate(between_instrs):
-                _, a1, a2 = instr_a
-                for j, instr_b in enumerate(between_instrs):
-                    if i == j:
-                        continue
-                    _, b1, b2 = instr_b
-
-                    if a1 == b1:
-                        trans_instrs.append((a2, ('from', b2, (0,0))))
-                        trans_instrs.append((b2, ('from', a2, (0,0))))
-                    if a2 == b2:
-                        trans_instrs.append((a1, ('from', b1, (0,0))))
-                        trans_instrs.append((b1, ('from', a1, (0,0))))
-                    if a1 == b2:
-                        trans_instrs.append((a2, ('from', b1, (0,0))))
-                        trans_instrs.append((b1, ('from', a2, (0,0))))
-                    if a2 == b1:
-                        trans_instrs.append((a1, ('from', b2, (0,0))))
-                        trans_instrs.append((b2, ('from', a1, (0,0))))
-    all_instrs += trans_instrs
-    print(f'{len(trans_instrs)=}')
-    all_instrs = list(set(all_instrs))
-    print(f'{len(all_instrs)=}')
-
-instrs = defaultdict(list)
-locs = {}
-deps = defaultdict(list)
-
-print(f'{len(rev_instrs)=}')
-print(f'{len(all_instrs)=}')
-
-for name, instr in all_instrs:
-    instrs[name].append(instr)
+for row, (name, instr) in enumerate(all_instrs):
     op = instr[0]
-    if op == 'from':
-        _, target, _ = instr
-        deps[target].append(name)
-    elif op == 'between' or op == 'over':
-        _, a, b = instr
-        deps[a].append(name)
-        deps[b].append(name)
-
-"""
-for name, name_instrs in instrs.items():
-    if len(name_instrs) == 1:
-        print(name, name_instrs[0])
+    if op == 'at':
+        # name = (x, y)
+        _, (x, y) = instr
+        A[row, idx[name]] = 1
+        b[row] = (x, y)
+    elif op == 'from':
+        # name - target = (dx, dy)
+        _, target, (dx, dy) = instr
+        A[row, idx[name]] += 1
+        A[row, idx[target]] -= 1
+        b[row] = (dx, dy)
+    elif op == 'between':
+        # 2 * name - a - b = 0
+        _, a, b2 = instr
+        A[row, idx[name]] += 2
+        A[row, idx[a]] -= 1
+        A[row, idx[b2]] -= 1
     else:
-        print(name)
-        for ni in name_instrs:
-            print(f'  {ni}')
-print('---')
-"""
+        assert False, instr
 
-# len(dupes)=180
-# print(dupes)
-# print(f'{len(dupes)=}')
+sol, residuals, rank, _ = np.linalg.lstsq(A, b, rcond=None)
+print(f'{A.shape=} {rank=} {residuals=}')
 
-num_instrs = len(instrs)
+# A variable is pinned down only if its unit vector lies in A's row space,
+# i.e. the null space of A has no component along it.
+_, s, Vt = np.linalg.svd(A)
+null_space = Vt[np.sum(s > 1e-9):]
 
-# deque would be better
-fringe = [k for k, vs in instrs.items() for v in vs if v[0] == 'at']
-last_count = 0
-while fringe:
-    if last_count != len(locs):
-        print(f'{len(locs)} / {num_instrs} locations found, {len(fringe)=}')
-        last_count = len(locs)
-        if 'X' in locs:
-            print(locs['X'])
-            break
-    v = fringe[0]
-    fringe = fringe[1:]
-    if v in locs:
+for name in ('SHOVEL', 'X'):
+    if name not in idx:
         continue
-    all_instrs = instrs[v]
-    for instr in all_instrs:
-        op = instr[0]
-        is_filled = False
-        if op == 'at':
-            _, pos = instr
-            is_filled = True
-            locs[v] = pos
-        elif op == 'from':
-            _, target, (dx, dy) = instr
-            if target in locs:
-                tx, ty = locs[target]
-                x, y = tx + dx, ty + dy
-                is_filled = True
-                locs[v] = (x, y)
-        elif op == 'between':
-            _, t1, t2 = instr
-            if t1 in locs and t2 in locs:
-                x1, y1 = locs[t1]
-                x2, y2 = locs[t2]
-                x, y = (x1 + x2) // 2, (y1 + y2) // 2
-                locs[v] = (x, y)
-                is_filled = True
-        elif op == 'over':
-            _, mid, b = instr
-            if mid in locs and b in locs:
-                mx, my = locs[mid]
-                bx, by = locs[b]
-                # a = 2 * mid - b
-                x, y = 2*mx - bx, 2*my - by
-                print(f'filled via over: {v}')
-                locs[v] = (x, y)
-                is_filled = True
-        else:
-            assert False, instr
-
-        if is_filled:
-            # print(f'{v} -> {locs[v]}')
-            fringe += deps[v]
-            fringe = list(set(fringe))
-
-print(f'SHOVEL: {locs["SHOVEL"]}')
-
-# for k, pos in sorted(locs.items()):
-#     print(f'{k} {pos}')
-
-print(f'{len(locs)=}')
-# 401 items are missing.
-missing = [k for k in instrs if k not in locs]
-# print(missing)
-print(f'{len(missing)=}')
-
-
-def fill_str(instr):
-    return [str(locs[n]) if n in locs else n for n in list(instr)]
-
-for name, name_instrs in sorted(instrs.items()):
-    if name in locs:
-        continue
-    if len(name_instrs) == 1:
-        print(name, fill_str(name_instrs[0]))
-    else:
-        print(name)
-        for ni in name_instrs:
-            print(f'  {fill_str(ni)}')
-
-
-print(f'X: {locs["X"]}')
-
-
-# next: print out remaining instructions with coords filled in?
-#       I feel like I have it, but there must be a bug.
-
-# From this rule:
-# WKGRVQ
-#  ['from', 'PVD', (148, 326)]
-#  ['from', 'BTMM', (36, 45)]
-# we can derive:
-#  PVD is (x, y) from BTMM
-# and the reverse
-
-# From this rule:
-# SWJM
-#  ['between', 'GB', 'CCRKV']
-#  ['between', 'KDB', 'GB']
-#
-# we can derive that KDB == CCRKV
+    determined = np.allclose(null_space[:, idx[name]], 0)
+    print(f'{name}: {sol[idx[name]]} {determined=}')
