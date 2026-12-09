@@ -36,9 +36,98 @@ def print_grid(g):
         print()
 
 
-# print_grid(grid)
+print_grid(grid)
+print('---')
 
 def candidates(g, pos):
     x, y = pos
     if g[pos] != '.':
         return g[pos]
+
+    # Does the neighbor at (dx, dy) have a connection to us?
+    # yes, no, maybe
+    ns = {}
+    n_yes = 0
+    for dx, dy in DXDYs:
+        c = g.get((x + dx, y + dy), '#')
+        if c == '#':
+            ns[(dx, dy)] = 'no'
+        elif c == '.':
+            ns[(dx, dy)] = 'maybe'
+        else:
+            if (-dx, -dy) in PIPES[c]:
+                ns[(dx, dy)] = 'yes'
+                n_yes += 1
+            else:
+                ns[(dx, dy)] = 'no'
+
+    if n_yes == 2:
+        # cells have at most two neighbors
+        for d, v in ns.items():
+            if v != 'yes':
+                ns[d] = 'no'
+
+    cands = []
+    for sym, ds in PIPES.items():
+        is_cand = True
+        for dx, dy in ds:
+            n = ns[(dx, dy)]
+            if n == 'no':
+                is_cand = False
+                break
+        if is_cand:
+            cands.append(sym)
+    return cands
+
+
+fringe = set(grid.keys())
+while fringe:
+    pos = next(iter(fringe))
+    fringe.remove(pos)
+
+    c = grid[pos]
+    if c != '.':
+        continue
+
+    cs = candidates(grid, pos)
+    if len(cs) == 1:
+        c = cs[0]
+        x, y = pos
+        print(f'{x, y} is {c}')
+        grid[pos] = c
+        for dx, dy in DXDYs:
+            nx, ny = x + dx, y + dy
+            if grid.get((nx, ny), '#') == '.':
+                fringe.add((nx, ny))
+
+print_grid(grid)
+# print(candidates(grid, (1, 0)))
+
+SCORES = {
+    '|': 2,
+    '-': 3,
+    'F': 5,
+    '7': 7,
+    'L': 11,
+    'J': 13,
+}
+
+"""
+F-7
+|#|
+L-J
+"""
+
+def grid_score(g):
+    total = 0
+    for (x, y), c in g.items():
+        score = SCORES.get(c)
+        if not score:
+            continue
+        pos_factor = 1 + y + 1000*x
+        total += score * pos_factor
+        print(f'{c}@{x},{y}: {score}*{pos_factor}={score*pos_factor}')
+    return total
+
+
+print(grid_score(grid))
