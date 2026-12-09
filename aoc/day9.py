@@ -9,16 +9,15 @@ DXDYs = [
     (0, +1)
 ]
 
-PIECES = {
+PIPES = {
     '-': [(-1, 0), (+1, 0)],
     '|': [(0, -1), (0, +1)],
     '7': [(-1, 0), (0, +1)],
     'J': [(-1, 0), (0, -1)],
     'F': [(+1, 0), (0, +1)],
     'L': [(+1, 0), (0, -1)],
-    '.': [],
-    '#': []
 }
+PIECES = ['.','#']+list(PIPES.keys())
 
 grid = {}
 
@@ -37,5 +36,9 @@ def print_grid(g):
         print()
 
 
-print_grid(grid)
+# print_grid(grid)
 
+def candidates(g, pos):
+    x, y = pos
+    if g[pos] != '.':
+        return g[pos]
