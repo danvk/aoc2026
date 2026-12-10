@@ -133,3 +133,23 @@ def grid_score(g):
 
 
 print(grid_score(grid))
+
+choices = []
+for pos, c in grid.items():
+    if c != '.':
+        continue
+
+    cs = candidates(grid, pos)
+    # if len(cs) == 2:
+    print(f'{pos} is one of {cs}')
+    choices.append((len(cs), pos, cs))
+
+choices.sort()
+
+_, pos, choices = choices[0]
+for c in choices:
+    g = {**grid}
+    g[pos] = c
+    complete_grid(g)
+    print('----')
+    print_grid(g)
