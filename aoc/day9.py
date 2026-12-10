@@ -80,26 +80,28 @@ def candidates(g, pos):
     return cands
 
 
-fringe = set(grid.keys())
-while fringe:
-    pos = next(iter(fringe))
-    fringe.remove(pos)
+def complete_grid(g):
+    fringe = set(g.keys())
+    while fringe:
+        pos = next(iter(fringe))
+        fringe.remove(pos)
 
-    c = grid[pos]
-    if c != '.':
-        continue
+        c = g[pos]
+        if c != '.':
+            continue
 
-    cs = candidates(grid, pos)
-    if len(cs) == 1:
-        c = cs[0]
-        x, y = pos
-        print(f'{x, y} is {c}')
-        grid[pos] = c
-        for dx, dy in DXDYs:
-            nx, ny = x + dx, y + dy
-            if grid.get((nx, ny), '#') == '.':
-                fringe.add((nx, ny))
+        cs = candidates(g, pos)
+        if len(cs) == 1:
+            c = cs[0]
+            x, y = pos
+            # print(f'{x, y} is {c}')
+            g[pos] = c
+            for dx, dy in DXDYs:
+                nx, ny = x + dx, y + dy
+                if g.get((nx, ny), '#') == '.':
+                    fringe.add((nx, ny))
 
+complete_grid(grid)
 print_grid(grid)
 # print(candidates(grid, (1, 0)))
 
@@ -126,7 +128,7 @@ def grid_score(g):
             continue
         pos_factor = 1 + y + 1000*x
         total += score * pos_factor
-        print(f'{c}@{x},{y}: {score}*{pos_factor}={score*pos_factor}')
+        # print(f'{c}@{x},{y}: {score}*{pos_factor}={score*pos_factor}')
     return total
 
 
