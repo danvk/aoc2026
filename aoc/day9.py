@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # https://adventofcode.com/2026/day/9
 import fileinput
+import sys
 
 DXDYs = [
     (-1, 0),
@@ -152,23 +153,23 @@ def step(g):
 
         cs = candidates(g, pos)
         # if len(cs) == 2:
-        print(f'{pos} is one of {cs}')
+        # print(f'{pos} is one of {cs}')
         choices.append((len(cs), pos, cs))
 
     choices.sort()
 
     _, pos, choices = choices[0]
-    print(f'forcing {pos} to {choices}')
+    # print(f'forcing {pos} to {choices}')
     results = []
     in_g = g
     for c in choices:
         g = {**in_g}
         g[pos] = c
-        print_grid(g)
-        print(' ')
+        # print_grid(g)
+        # print(' ')
         complete_grid(g)
-        print_grid(g)
-        print('----')
+        # print_grid(g)
+        # print('----')
         any_impossible = False
         for p, ch in g.items():
             if ch == '.' and candidates(g, p) == []:
@@ -176,9 +177,9 @@ def step(g):
                 break
         if not any_impossible:
             results.append(g)
-            print('possible')
-        else:
-            print('impossible')
+            # print('possible')
+        # else:
+        #     print('impossible')
         # print(candidates(g, (1, 4)))
         # look for a small cycle
     return results
@@ -187,7 +188,22 @@ def step(g):
 # hopefully you wind up with a unique grid without contradictions.
 # it would be nice if I don't have to implement a cycle detector.
 # while not is_complete(grid):
-g1 = step(grid)
+grids = [grid]
+next_grids = []
+i = 0
+while True:
+    print(f'{i} {len(grids)}')
+    for g in grids:
+        ngs = step(g)
+        for ng in ngs:
+            if is_complete(ng):
+                print('complete grid!')
+                print_grid(ng)
+                print(grid_score(ng))
+                sys.exit(0)
+        next_grids += ngs
+    grids = next_grids
+
 # print(len(g1))
 # assert len(g1) == 1
 # grid = g1[0]
