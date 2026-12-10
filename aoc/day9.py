@@ -145,6 +145,10 @@ def is_complete(g):
     return True
 
 
+def label(g):
+    pass
+
+
 def step(g):
     choices = []
     for pos, c in g.items():

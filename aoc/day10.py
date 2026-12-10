@@ -4,22 +4,8 @@ from collections import defaultdict
 import fileinput
 import math
 
-grid = {}
-
-sources = []
-sinks = []
 
 PIECES = [' ', '#', '@', 'S', '.']
-
-for y, line in enumerate(fileinput.input()):
-    line = line.strip()
-    for x, c in enumerate(line):
-        grid[(x, y)] = c
-        assert c in PIECES
-        if c == '@':
-            sources.append((x, y))
-        elif c == 'S':
-            sinks.append((x, y))
 
 DXDYs = [
     (-1, 0),
@@ -27,6 +13,31 @@ DXDYs = [
     (0, -1),
     (0, +1)
 ]
+
+chunks = [[]]
+for line in fileinput.input():
+    line = line.strip()
+    if not line:
+        chunks += [[]]
+    else:
+        chunks[-1].append(line)
+
+
+def parse_grid(lines):
+    grid = {}
+    sources = []
+    sinks = []
+    for y, line in enumerate(lines):
+        line = line.strip()
+        for x, c in enumerate(line):
+            grid[(x, y)] = c
+            assert c in PIECES
+            if c == '@':
+                sources.append((x, y))
+            elif c == 'S':
+                sinks.append((x, y))
+    return grid, sources, sinks
+
 
 def search(start, g):
     """Find the sink from the start."""
@@ -48,10 +59,18 @@ def search(start, g):
                 fringe.append(n)
     return None
 
+scores = []
+for chunk in chunks:
+    grid, sources, sinks = parse_grid(chunk)
 
-ds = defaultdict(list)
-for source in sources:
-    x, y = source
-    ds[y].append(search(source, grid))
+    ds = defaultdict(list)
+    score = 0
+    for source in sources:
+        x, y = source
+        s = search(source, grid)
+        assert s is not None
+        score += s
+    scores.append(score)
 
-print('part 1', math.prod(sum(x) for x in ds.values()))
+print(scores)
+print('part 1', math.prod(scores))
