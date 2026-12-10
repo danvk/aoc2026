@@ -102,14 +102,23 @@ def is_terminal(robots, grid):
     return True
 
 
+# This works for the sample for part 2, but it's too slow for the input
+# where the second problem has 12 robots.
+# One idea is to explore from both ends: move both the robots and the sinks.
+# This should sqrt the search space.
+
 def search2(start, g):
     """Find the sink from the start."""
     ds = {start: 0}
     fringe = [start]
-    while fringe:
-        p = fringe[0]
-        fringe = fringe[1:]  # needless O(N^2)
+    idx = 0
+    while idx < len(fringe):
+        p = fringe[idx]
+        idx += 1
+        # fringe = fringe[1:]  # needless O(N^2)
         d = ds[p]
+        if idx % 10_000 == 0:
+            print(idx, d, p, len(fringe))
         # print(d, p, f'{len(fringe)=}')
         for n in moves(p, g):
             # print('  ', n)
