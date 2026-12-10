@@ -66,6 +66,9 @@ def candidates(g, pos):
         for d, v in ns.items():
             if v != 'yes':
                 ns[d] = 'no'
+    if n_yes > 2:
+        # impossible
+        return []
 
     cands = []
     for sym, ds in PIPES.items():
@@ -134,22 +137,57 @@ def grid_score(g):
 
 print(grid_score(grid))
 
-choices = []
-for pos, c in grid.items():
-    if c != '.':
-        continue
+def is_complete(g):
+    for v in g.values():
+        if v == '.':
+            return False
+    return True
 
-    cs = candidates(grid, pos)
-    # if len(cs) == 2:
-    print(f'{pos} is one of {cs}')
-    choices.append((len(cs), pos, cs))
 
-choices.sort()
+def step(g):
+    choices = []
+    for pos, c in g.items():
+        if c != '.':
+            continue
 
-_, pos, choices = choices[0]
-for c in choices:
-    g = {**grid}
-    g[pos] = c
-    complete_grid(g)
-    print('----')
-    print_grid(g)
+        cs = candidates(g, pos)
+        # if len(cs) == 2:
+        print(f'{pos} is one of {cs}')
+        choices.append((len(cs), pos, cs))
+
+    choices.sort()
+
+    _, pos, choices = choices[0]
+    print(f'forcing {pos} to {choices}')
+    results = []
+    in_g = g
+    for c in choices:
+        g = {**in_g}
+        g[pos] = c
+        print_grid(g)
+        print(' ')
+        complete_grid(g)
+        print_grid(g)
+        print('----')
+        any_impossible = False
+        for p, ch in g.items():
+            if ch == '.' and candidates(g, p) == []:
+                any_impossible = True
+                break
+        if not any_impossible:
+            results.append(g)
+            print('possible')
+        else:
+            print('impossible')
+        # print(candidates(g, (1, 4)))
+        # look for a small cycle
+    return results
+
+# while not is_complete(grid):
+g1 = step(grid)
+# print(len(g1))
+# assert len(g1) == 1
+# grid = g1[0]
+# print_grid(grid)
+
+# print_grid(grid)
