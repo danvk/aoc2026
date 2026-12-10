@@ -63,7 +63,6 @@ scores = []
 for chunk in chunks:
     grid, sources, sinks = parse_grid(chunk)
 
-    ds = defaultdict(list)
     score = 0
     for source in sources:
         x, y = source
@@ -74,3 +73,65 @@ for chunk in chunks:
 
 print(scores)
 print('part 1', math.prod(scores))
+
+
+def moves(robots, grid):
+    rs = list(robots)
+    nexts = []
+    for dx, dy in DXDYs:
+        nrs = []
+        any_moved = False
+        for r in rs:
+            x, y = r
+            nx, ny = x + dx, y + dy
+            c = grid.get((nx, ny))
+            if c == '.' or c == 'S' or c == '@':
+                nrs.append((nx, ny))
+                any_moved = True
+            else:
+                nrs.append((x, y))
+        if any_moved:
+            nexts.append(tuple(nrs))
+    return nexts
+
+
+def is_terminal(robots, grid):
+    for p in robots:
+        if grid.get(p) != 'S':
+            return False
+    return True
+
+
+def search2(start, g):
+    """Find the sink from the start."""
+    ds = {start: 0}
+    fringe = [start]
+    while fringe:
+        p = fringe[0]
+        fringe = fringe[1:]  # needless O(N^2)
+        d = ds[p]
+        # print(d, p, f'{len(fringe)=}')
+        for n in moves(p, g):
+            # print('  ', n)
+            if n in ds:
+                continue  # already found at least as good a way here
+            if is_terminal(n, g):
+                return 1 + d
+            ds[n] = 1 + d
+            fringe.append(n)
+    return None
+
+
+scores2 = []
+for chunk in chunks:
+    grid, sources, sinks = parse_grid(chunk)
+    print(sinks)
+
+    state = tuple(sources)
+    s = search2(state, grid)
+    print(s)
+    assert s is not None
+
+    scores2.append(s)
+
+print(math.prod(scores2))
