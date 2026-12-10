@@ -183,6 +183,9 @@ def step(g):
         # look for a small cycle
     return results
 
+# TODO: try each choice for one cell, fill what you can, then repeat.
+# hopefully you wind up with a unique grid without contradictions.
+# it would be nice if I don't have to implement a cycle detector.
 # while not is_complete(grid):
 g1 = step(grid)
 # print(len(g1))
