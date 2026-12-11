@@ -151,7 +151,12 @@ def follow(pos, g):
     counter = 0
     while True:
         counter += 1
-        assert counter < 2 * len(g)
+        if counter > 2 * len(g):
+            print(f'infinite loop in follow {seq[0]}')
+            for i, p in enumerate(seq):
+                print(f'  {i} {p} {g[p]}')
+            print_grid(g)
+            assert False
         x, y = pos
         c = g[pos]
         if c not in PIPES:
@@ -166,7 +171,8 @@ def follow(pos, g):
 
         if len(nexts) == 1:
             n = nexts[0]
-            if n == seq[0]:
+            # if n == seq[0]:
+            if n in seq:
                 return seq, True
             else:
                 seq.append(n)
