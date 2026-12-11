@@ -145,8 +145,49 @@ def is_complete(g):
     return True
 
 
-def label(g):
-    pass
+def follow(pos, g, init_pos=None, prev_pos=None):
+    if not init_pos:
+        return follow(pos, g, pos)
+    c = g[pos]
+    if c not in PIPES:
+        return [], False
+    ds = PIPES[c]
+    x, y = pos
+    nexts = []
+    for dx, dy in ds:
+        nx, ny = x + dx, y + dy
+        if (nx, ny) == prev_pos:
+            continue
+        nexts.append((nx, ny))
+
+    if len(nexts) == 1:
+        n = nexts[0]
+        if n == init_pos:
+            return [], True
+        else:
+            rest, is_cyc = follow(n, g, init_pos, pos)
+            return [pos] + rest, is_cyc
+    else:
+        # must be initial, pick a random one
+        n = nexts[0]
+        rest, is_cyc = follow(n, g, init_pos, pos)
+        return [pos] + rest, is_cyc
+
+
+def has_short_cycle(g):
+    # look for a short cycle in g
+    visited = set()
+    for pos in g:
+        if pos in visited:
+            continue
+        seq, is_cyc = follow(pos, g)
+        visited.update(seq)
+        if is_cyc:
+            num_pipes = sum(1 for c in g.values() if c in PIPES)
+            if len(seq) + 1 < num_pipes:
+                print(f'{len(seq)} vs. {num_pipes}')
+                return True
+    return False
 
 
 def step(g):
@@ -199,13 +240,20 @@ while True:
     print(f'{i} {len(grids)}')
     for g in grids:
         ngs = step(g)
+        oks = []
         for ng in ngs:
+            if has_short_cycle(ng):
+                # print('Tossing grid with short cycle:')
+                # print_grid(ng)
+                # print('---')
+                continue
             if is_complete(ng):
                 print('complete grid!')
                 print_grid(ng)
                 print(grid_score(ng))
                 sys.exit(0)
-        next_grids += ngs
+            oks.append(ng)
+        next_grids += oks
     grids = next_grids
 
 # print(len(g1))

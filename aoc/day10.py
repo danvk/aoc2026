@@ -59,20 +59,20 @@ def search(start, g):
                 fringe.append(n)
     return None
 
-scores = []
-for chunk in chunks:
-    grid, sources, sinks = parse_grid(chunk)
-
-    score = 0
-    for source in sources:
-        x, y = source
-        s = search(source, grid)
-        assert s is not None
-        score += s
-    scores.append(score)
-
-print(scores)
-print('part 1', math.prod(scores))
+# scores = []
+# for chunk in chunks:
+#     grid, sources, sinks = parse_grid(chunk)
+#
+#     score = 0
+#     for source in sources:
+#         x, y = source
+#         s = search(source, grid)
+#         assert s is not None
+#         score += s
+#     scores.append(score)
+#
+# print(scores)
+# print('part 1', math.prod(scores))
 
 
 def moves(robots, grid):
