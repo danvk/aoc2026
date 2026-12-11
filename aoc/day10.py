@@ -2,6 +2,7 @@
 # https://adventofcode.com/2026/day/10
 from collections import defaultdict
 import fileinput
+import itertools
 import math
 
 
@@ -75,77 +76,140 @@ def search(start, g):
 # print('part 1', math.prod(scores))
 
 
-def moves(robots, grid):
-    rs = list(robots)
-    nexts = []
+OPEN = '.S@'
+
+
+def build_tables(grid):
+    """Precompute per-cell move tables for one grid.
+
+    Each cell (x, y) gets the integer index y * W + x, and a state packs one
+    cell index per robot into a single int (robot i in bits [i*B, (i+1)*B)).
+    This uses ~90 bytes per stored state, versus ~1 KB for a tuple of tuples.
+
+    nxt[d][cell]: where a robot on `cell` ends up after a move in direction d.
+    prv[d][cell]: every cell a robot could have been on before a move in
+        direction d that left it on `cell`.
+    """
+    W = max(x for x, _ in grid) + 1
+    H = max(y for _, y in grid) + 1
+    idx = lambda x, y: y * W + x
+    is_open = lambda p: grid.get(p) in OPEN
+
+    nxt = []
+    prv = []
     for dx, dy in DXDYs:
-        nrs = []
-        any_moved = False
-        for r in rs:
-            x, y = r
-            nx, ny = x + dx, y + dy
-            c = grid.get((nx, ny))
-            if c == '.' or c == 'S' or c == '@':
-                nrs.append((nx, ny))
-                any_moved = True
+        fwd = list(range(W * H))  # default: stay put
+        back = [[] for _ in range(W * H)]
+        for (x, y), c in grid.items():
+            if c not in OPEN:
+                continue
+            here = idx(x, y)
+            if is_open((x + dx, y + dy)):
+                fwd[here] = idx(x + dx, y + dy)
+            # TODO: understand this
+            # Moves aren't reversible: a robot blocked by a wall stays put, so
+            # after the move you can't tell whether it was blocked or not.
+            # Undoing a move therefore gives each robot up to two histories:
+            if not is_open((x + dx, y + dy)):
+                back[here].append(here)  # it was against a wall and stayed
+            if is_open((x - dx, y - dy)):
+                back[here].append(idx(x - dx, y - dy))  # it moved here from behind
+            # If neither applies, no robot can be on this cell right after a
+            # move in direction d.
+        nxt.append(fwd)
+        prv.append(back)
+    return idx, (W * H).bit_length(), nxt, prv
+
+
+def region(p0, grid):
+    """Cells one robot can reach. Robots never block each other, so each
+    robot stays in its own connected region for the whole search."""
+    seen, todo = {p0}, [p0]
+    while todo:
+        x, y = todo.pop()
+        for dx, dy in DXDYs:
+            q = (x + dx, y + dy)
+            if q not in seen and grid.get(q) in OPEN:
+                seen.add(q)
+                todo.append(q)
+    return seen
+
+
+def search2(grid, sources):
+    """Bidirectional BFS over packed-int states.
+
+    Forward search applies moves (nxt); backward search undoes them (prv),
+    starting from every state with each robot on a sink in its own region.
+    """
+    idx, B, nxt, prv = build_tables(grid)
+    mask = (1 << B) - 1
+    shifts = [B * i for i in range(len(sources))]
+    pack = lambda cells: sum(c << sh for c, sh in zip(cells, shifts))
+
+    start = pack(idx(*p) for p in sources)
+    sink_opts = [[idx(*q) for q in region(p, grid) if grid[q] == 'S'] for p in sources]
+    goals = {pack(cs) for cs in itertools.product(*sink_opts)}
+    if start in goals:
+        return 0
+
+    def forward(s):
+        cs = [(s >> sh) & mask for sh in shifts]
+        for t in nxt:
+            n = 0
+            for c, sh in zip(cs, shifts):
+                n |= t[c] << sh
+            yield n
+
+    def backward(s):
+        cs = [(s >> sh) & mask for sh in shifts]
+        for t in prv:
+            # Every combination of each robot's possible previous cells.
+            partial = [0]
+            for c, sh in zip(cs, shifts):
+                opts = t[c]
+                if not opts:
+                    break  # this state can't follow a move in this direction
+                partial = [q | (o << sh) for q in partial for o in opts]
             else:
-                nrs.append((x, y))
-        if any_moved:
-            nexts.append(tuple(nrs))
-    return nexts
+                # The "nobody moved" combination is s itself, which is
+                # already in `seen`, so the caller skips it.
+                yield from partial
 
-
-def is_terminal(robots, grid):
-    for p in robots:
-        if grid.get(p) != 'S':
-            return False
-    return True
-
-
-# This works for the sample for part 2, but it's too slow for the input
-# where the second problem has 12 robots.
-# One idea is to explore from both ends: move both the robots and the sinks.
-# This should sqrt the search space.
-
-
-def step2(states: dict, g):
-    maxd = max(states.values())
-    fringe = [k for k, d in states.items() if d == maxd]
-    # print(f'{maxd=}')
-    for p in fringe:
-        for n in moves(p, g):
-            if n in states:
-                continue  # already found at least as good a way here
-            states[n] = 1 + maxd
-
-
-def search2(g, starts: dict, stops: dict):
-    print(starts, stops)
-    overlaps = [(d + stops.get(k), k) for k, d in starts.items() if k in stops]
-    if overlaps:
-        overlaps.sort()
-        print(overlaps)
-        k = overlaps[0][1]
-        print(starts[k])
-        print(stops[k])
-        return overlaps[0][0]
-    step2(starts, g)
-    return search2(g, stops, starts)
+    sides = [
+        dict(seen={start}, frontier=[start], depth=0, step=forward),
+        dict(seen=set(goals), frontier=list(goals), depth=0, step=backward),
+    ]
+    fwd, bwd = sides
+    while fwd['frontier'] and bwd['frontier']:
+        # Grow whichever side has the smaller frontier. Backward branching is
+        # far larger, so in practice this is mostly a forward search.
+        me, other = (fwd, bwd) if len(fwd['frontier']) <= len(bwd['frontier']) else (bwd, fwd)
+        seen, oseen = me['seen'], other['seen']
+        new = []
+        hit = False
+        for s in me['frontier']:
+            for n in me['step'](s):
+                if n not in seen:
+                    seen.add(n)
+                    new.append(n)
+                    if n in oseen:
+                        hit = True
+        me['frontier'] = new
+        me['depth'] += 1
+        if hit:
+            # Nothing overlapped before this layer, so the shortest path is
+            # longer than the old depth sum; any overlap now is exactly one more.
+            return fwd['depth'] + bwd['depth']
+    return None
 
 
 scores2 = []
-for chunk in chunks[1:]:
+for chunk in chunks:
     grid, sources, sinks = parse_grid(chunk)
-
-    state1 = tuple(sources)
-    state2 = tuple(sinks)
-    print(state1)
-    print(state2)
-    s = search2(grid, {state1: 0}, {state2: 0})
-    print(s)
+    s = search2(grid, sources)
+    print(len(sources), 'robots:', s)
     assert s is not None
-
     scores2.append(s)
-    break
 
-print(math.prod(scores2))
+print(scores2)
+print('part 2', math.prod(scores2))
