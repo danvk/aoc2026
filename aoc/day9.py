@@ -249,8 +249,11 @@ next_grids = []
 i = 0
 while True:
     print(f'{i} {len(grids)}')
-    for g in grids:
+    i += 1
+    next_grids = []
+    for j, g in enumerate(grids):
         ngs = step(g)
+        print(f'  {j}/{len(grids)} -> {len(ngs)}')
         oks = []
         for ng in ngs:
             if has_short_cycle(ng):
@@ -263,6 +266,13 @@ while True:
                 print_grid(ng)
                 print(grid_score(ng))
                 sys.exit(0)
+            num_open, num_set = 0, 0
+            for v in ng.values():
+                if v == '.':
+                    num_open += 1
+                else:
+                    num_set += 1
+            print(f'    {num_open=} {num_set=}')
             oks.append(ng)
         next_grids += oks
     grids = next_grids

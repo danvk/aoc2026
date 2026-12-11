@@ -1,9 +1,10 @@
 #!/usr/bin/env python
 # https://adventofcode.com/2026/day/11
 import fileinput
-
-from dataclasses import dataclass
 import sys
+from collections.abc import Iterable
+from dataclasses import dataclass
+
 
 @dataclass
 class Instr:
@@ -12,9 +13,7 @@ class Instr:
     condition: tuple | None
 
 
-instrs = []
-for line in fileinput.input():
-    line = line.strip()
+def parse_instr(line: str) -> Instr:
     _, rhs = line.split(' = ')
     if ' if ' in rhs:
         action, cond_str = rhs.split(' if ')
@@ -38,9 +37,8 @@ for line in fileinput.input():
     else:
         raise ValueError(action)
 
-    instr = Instr(sign=sign, offset=num, condition=condition)
-    # print(instr)
-    instrs.append(instr)
+    return Instr(sign=sign, offset=num, condition=condition)
+
 
 def passes_condition(condition: tuple, num: int) -> bool:
     op, rhs = condition
@@ -51,16 +49,16 @@ def passes_condition(condition: tuple, num: int) -> bool:
     else:
         raise ValueError(op)
 
-acc = -121310811262642
-for instr in instrs:
-    condition = instr.condition
-    if condition and not passes_condition(condition, acc):
-        continue
 
-    acc = acc * instr.sign + instr.offset
-    print(f'{acc=}')
+def evaluate(instrs: Iterable[Instr], n: int) -> int:
+    for instr in instrs:
+        condition = instr.condition
+        if condition and not passes_condition(condition, n):
+            continue
 
-sys.exit(0)
+        n = n * instr.sign + instr.offset
+    return n
+
 
 def preimage(instr: Instr, num: int):
     # num = pre_pass * instr.sign + instr.offset
@@ -79,16 +77,16 @@ def preimage(instr: Instr, num: int):
     if passes_condition(instr.condition, pre_pass):
         yield pre_pass
 
-accs = {2026}
-print(accs)
-print(f'{len(instrs)=}')
-for n, instr in enumerate(reversed(instrs)):
-    accs = {a  for acc in accs for a in preimage(instr, acc)}
-    print(n, f'{len(accs)=} {min(accs)=} {max(accs)=}')
-    accs = {min(accs), max(accs)}
-
-print(accs)
-print(len(accs))
+# accs = {2026}
+# print(accs)
+# print(f'{len(instrs)=}')
+# for n, instr in enumerate(reversed(instrs)):
+#     accs = {a  for acc in accs for a in preimage(instr, acc)}
+#     print(n, f'{len(accs)=} {min(accs)=} {max(accs)=}')
+#     accs = {min(accs), max(accs)}
+#
+# print(accs)
+# print(len(accs))
 
 # min=-121_310_811_262_642
 # max=  69_993_524_861_221
@@ -107,3 +105,34 @@ print(len(accs))
 # So I just need to track the ranges and, for each pre-image halfway back,
 # see how many piecewise linear sections can produce it.
 # Hopefully none of the domains overlap?
+
+MIN = -1_000_000_000_000_000
+MAX = +1_000_000_000_000_000
+
+@dataclass
+class LinearRange:
+    domain: tuple[int, int]
+    range: tuple[int, int]
+
+
+def invert(instr: Instr, range: LinearRange):
+    if not instr.condition:
+        # linear!
+        a, b = range.domain
+        pre_a = (a - instr.offset) * instr.sign
+        pre_b = (b - instr.offset) * instr.sign
+        return [LinearRange(domain=(pre_a, pre_b), range=range.range)]
+
+    raise NotImplementedError()
+
+
+if __name__ == '__main__':
+
+    instrs = []
+    for line in fileinput.input():
+        line = line.strip()
+        instrs.append(parse_instr(line))
+
+    acc = -121310811262642
+    acc = evaluate(instrs, acc)
+    print(f'{acc=}')
