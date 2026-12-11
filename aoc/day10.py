@@ -108,32 +108,40 @@ def is_terminal(robots, grid):
 # This should sqrt the search space.
 
 
-def step2(states, prev_states, g):
-    nexts = set()
-    for p in states:
+def step2(states: dict, g):
+    maxd = max(states.values())
+    fringe = [k for k, d in states.items() if d == maxd]
+    # print(f'{maxd=}')
+    for p in fringe:
         for n in moves(p, g):
-            if n in prev_states:
+            if n in states:
                 continue  # already found at least as good a way here
-            nexts.add(n)
-    return nexts
+            states[n] = 1 + maxd
 
 
-def search2(g, starts: set, stops: set, prev_starts: set, prev_stops: set):
+def search2(g, starts: dict, stops: dict):
     print(starts, stops)
-    if starts.intersection(stops):
-        return 0
-    prev_starts.update(starts)
-    next_starts = step2(starts, prev_starts, g)
-    return 1 + search2(g, stops, next_starts, prev_stops, prev_starts)
+    overlaps = [(d + stops.get(k), k) for k, d in starts.items() if k in stops]
+    if overlaps:
+        overlaps.sort()
+        print(overlaps)
+        k = overlaps[0][1]
+        print(starts[k])
+        print(stops[k])
+        return overlaps[0][0]
+    step2(starts, g)
+    return search2(g, stops, starts)
 
 
 scores2 = []
-for chunk in chunks:
+for chunk in chunks[1:]:
     grid, sources, sinks = parse_grid(chunk)
 
     state1 = tuple(sources)
     state2 = tuple(sinks)
-    s = search2(grid, {state1}, {state2}, set(), set())
+    print(state1)
+    print(state2)
+    s = search2(grid, {state1: 0}, {state2: 0})
     print(s)
     assert s is not None
 
