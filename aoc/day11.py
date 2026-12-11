@@ -92,3 +92,7 @@ print(len(accs))
 
 # min=-121_310_811_262_642
 # max=  69_993_524_861_221
+
+# Idea: at the halfway point, you could determine the exact numbers that would hit
+# each condition. Then maybe you only need to count the number of preimages in each
+# of those ranges, since the function should be linear within each of them?
