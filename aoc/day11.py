@@ -3,6 +3,7 @@
 import fileinput
 
 from dataclasses import dataclass
+import sys
 
 @dataclass
 class Instr:
@@ -50,7 +51,7 @@ def passes_condition(condition: tuple, num: int) -> bool:
     else:
         raise ValueError(op)
 
-acc = 2026
+acc = -121310811262642
 for instr in instrs:
     condition = instr.condition
     if condition and not passes_condition(condition, acc):
@@ -59,30 +60,35 @@ for instr in instrs:
     acc = acc * instr.sign + instr.offset
     print(f'{acc=}')
 
+sys.exit(0)
 
-def preimage(instr: Instr, num: int) -> list[int]:
+def preimage(instr: Instr, num: int):
     # num = pre_pass * instr.sign + instr.offset
     pre_pass = (num - instr.offset) * instr.sign
     if not instr.condition:
-        return [pre_pass]
+        yield pre_pass
+        return
     pre_fail = num
 
     # print(instr, f'{pre_fail=}, {pre_pass=}')
     # print(f'{passes_condition(instr.condition, pre_fail)=}')
     # print(f'{passes_condition(instr.condition, pre_pass)=}')
 
-    preimages = []
     if not passes_condition(instr.condition, pre_fail):
-        preimages.append(pre_fail)
+        yield pre_fail
     if passes_condition(instr.condition, pre_pass):
-        preimages.append(pre_pass)
-    return preimages
+        yield pre_pass
 
 accs = {2026}
 print(accs)
 print(f'{len(instrs)=}')
 for n, instr in enumerate(reversed(instrs)):
     accs = {a  for acc in accs for a in preimage(instr, acc)}
-    print(n, len(accs))
+    print(n, f'{len(accs)=} {min(accs)=} {max(accs)=}')
+    accs = {min(accs), max(accs)}
 
+print(accs)
 print(len(accs))
+
+# min=-121_310_811_262_642
+# max=  69_993_524_861_221
