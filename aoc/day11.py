@@ -96,3 +96,14 @@ print(len(accs))
 # Idea: at the halfway point, you could determine the exact numbers that would hit
 # each condition. Then maybe you only need to count the number of preimages in each
 # of those ranges, since the function should be linear within each of them?
+# You have to hope there's no collapse between ranges, though.
+# This also doesn't feel right because the counts still need to blow up in the first
+# half of the instruction list, too.
+# 89/163 instructions have an "if"
+
+# OK… it _is_ piecewise linear.
+# For each pre-image of 2026, _each piece_ has an opportunity to produce a preimage.
+# Each piecewise linear section has a domain and range.
+# So I just need to track the ranges and, for each pre-image halfway back,
+# see how many piecewise linear sections can produce it.
+# Hopefully none of the domains overlap?
