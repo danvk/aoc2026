@@ -107,40 +107,37 @@ def is_terminal(robots, grid):
 # One idea is to explore from both ends: move both the robots and the sinks.
 # This should sqrt the search space.
 
-def search2(start, g):
-    """Find the sink from the start."""
-    ds = {start: 0}
-    fringe = [start]
-    idx = 0
-    while idx < len(fringe):
-        p = fringe[idx]
-        idx += 1
-        # fringe = fringe[1:]  # needless O(N^2)
-        d = ds[p]
-        if idx % 10_000 == 0:
-            print(idx, d, p, len(fringe))
-        # print(d, p, f'{len(fringe)=}')
+
+def step2(states, prev_states, g):
+    nexts = set()
+    for p in states:
         for n in moves(p, g):
-            # print('  ', n)
-            if n in ds:
+            if n in prev_states:
                 continue  # already found at least as good a way here
-            if is_terminal(n, g):
-                return 1 + d
-            ds[n] = 1 + d
-            fringe.append(n)
-    return None
+            nexts.add(n)
+    return nexts
+
+
+def search2(g, starts: set, stops: set, prev_starts: set, prev_stops: set):
+    print(starts, stops)
+    if starts.intersection(stops):
+        return 0
+    prev_starts.update(starts)
+    next_starts = step2(starts, prev_starts, g)
+    return 1 + search2(g, stops, next_starts, prev_stops, prev_starts)
 
 
 scores2 = []
 for chunk in chunks:
     grid, sources, sinks = parse_grid(chunk)
-    print(sinks)
 
-    state = tuple(sources)
-    s = search2(state, grid)
+    state1 = tuple(sources)
+    state2 = tuple(sinks)
+    s = search2(grid, {state1}, {state2}, set(), set())
     print(s)
     assert s is not None
 
     scores2.append(s)
+    break
 
 print(math.prod(scores2))
