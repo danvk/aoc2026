@@ -174,20 +174,34 @@ def follow(pos, g, init_pos=None, prev_pos=None):
         return [pos] + rest, is_cyc
 
 
+def color(g):
+    labels = {}
+    for pos, c in g.items():
+        if pos in labels:
+            continue
+        if c not in PIPES:
+            continue
+        fringe = {pos}
+        n = len(labels)
+        while fringe:
+            v = fringe.pop()
+            if v in labels:
+                continue
+            c = g[v]
+            if c not in PIPES:
+                continue
+            labels[v] = n
+            ds = PIPES[c]
+            x, y = v
+            for dx, dy in ds:
+                nx, ny = x + dx, y + dy
+                fringe.add((nx, ny))
+    return labels
+
+
 def has_short_cycle(g):
     # look for a short cycle in g
-    visited = set()
-    for pos in g:
-        if pos in visited:
-            continue
-        seq, is_cyc = follow(pos, g)
-        visited.update(seq)
-        if is_cyc:
-            num_pipes = sum(1 for c in g.values() if c in PIPES)
-            if len(seq) + 1 < num_pipes:
-                print(f'{len(seq)} vs. {num_pipes}')
-                return True
-    return False
+    labels = color(g)
 
 
 def step(g):
