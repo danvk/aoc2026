@@ -239,12 +239,13 @@ if __name__ == '__main__':
         # print(ranges)
         print(f'--- {i} {len(ranges)=}')
 
-    print(ranges)
-    for r in ranges:
-        if r.is_in_range(2026):
-            print(r)
-            print(r.reverse(2026))
+    # print(ranges)
+    # for r in ranges:
+    #     if r.is_in_range(2026):
+    #         print(r)
+    #         print(r.reverse(2026))
     ok_ranges = [
         r.reverse(2026) for r in ranges if r.is_in_range(2026)
     ]
     print(len(ok_ranges))
+    print(ok_ranges)
