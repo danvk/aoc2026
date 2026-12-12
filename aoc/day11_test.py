@@ -27,3 +27,13 @@ def test_invert():
     instr3 = parse_instr("acc = acc + 100 if acc < 1000")
     pre_range3 = invert(instr3, range)
     assert pre_range3 == [LinearRange(domain=(-100, -90), range=(10, 20))]
+
+# []
+# acc = acc + 10 if acc < 20  [MIN - 100, 19] -> []
+# acc = acc + 100             [MIN - 100, MAX - 100] -> [MIN, MAX]
+#                             [MIN, MAX] -> [MIN, MAX]
+
+
+# acc = acc + 10 if acc < 20 [(MIN, 19) -> (MIN+10, 29), (20, MAX) -> (20, MAX)]
+# acc = acc + 100
+#

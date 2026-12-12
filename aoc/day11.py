@@ -117,24 +117,28 @@ class LinearRange:
 
 def invert(instr: Instr, range: LinearRange):
     a, b = range.domain
-    if instr.condition:
-        op, num = instr.condition
-        is_unconditional = not (a <= num <= b)
-    else:
-        is_unconditional = True
+    pre_a = (a - instr.offset) * instr.sign
+    pre_b = (b - instr.offset) * instr.sign
 
-    if is_unconditional:
+    if not instr.condition:
         # linear!
-        pre_a = (a - instr.offset) * instr.sign
-        pre_b = (b - instr.offset) * instr.sign
         if pre_a < pre_b:
             return [LinearRange(domain=(pre_a, pre_b), range=range.range)]
         else:
             ra, rb = range.range
             return [LinearRange(domain=(pre_b, pre_a), range=(rb, ra))]
 
-    assert instr.condition
+    cond = instr.condition
+    pass_a = passes_condition(cond, pre_a)
+    pass_b = passes_condition(cond, pre_b)
+    if
+
     op, num = instr.condition
+    # split the range into two that are unconditional
+    if op == '>':
+        domains = [
+            ()
+        ]
     raise NotImplementedError()
 
 
