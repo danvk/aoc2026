@@ -53,6 +53,17 @@ def test_range_forward_reverse():
     assert range2.reverse(150) == 50
     assert range2.reverse(100) == 100
 
+
+def test_range1():
+    range = LinearRange(domain=(0, 100), range=(200, 100))
+    instr = parse_instr("acc = 200 - acc if acc > 100")
+    assert evaluate([instr], 100) == 100
+    assert evaluate([instr], 101) == 99
+    assert forward(instr, range) == [
+        LinearRange(domain=(0, 99), range=(0, 101)),
+        LinearRange(domain=(100, 100), range=(100, 100))
+    ]
+
 # []
 # acc = acc + 10 if acc < 20  [MIN - 100, 19] -> []
 # acc = acc + 100             [MIN - 100, MAX - 100] -> [MIN, MAX]

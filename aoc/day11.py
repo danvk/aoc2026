@@ -117,7 +117,7 @@ class LinearRange:
 
     def forward(self, n: int) -> int:
         da, db = self.domain
-        assert da <= n <= db
+        assert da <= n <= db, f'{da} <= {n} <= {db}'
         ra, rb = self.range
         return ra + (n - da) * (rb - ra) // (db - da)
 
@@ -149,9 +149,10 @@ def forward(instr: Instr, range: LinearRange):
     op, num = cond
     da, db = range.domain
     dn = range.reverse(num)
-    if op == '<':
+    sign = +1 if rb > ra else -1
+    if (op == '<' and sign == +1) or (op == '>' and sign == -1):
         # split [ra, rb] into [ra, num-1], [num, rb]
-        assert ra < num <= rb
+        assert min(ra, rb) < num <= max(ra, rb)
         # (da, db) -> (ra, rb)
         # (?, ?) -> (ra, num-1)  passes
         # (?, ?) -> (num, rb)    fails
@@ -161,15 +162,18 @@ def forward(instr: Instr, range: LinearRange):
             LinearRange(domain=(da, dn-1), range=(ra, range.forward(dn-1))),
             LinearRange(domain=(dn, db), range=(num, rb))
         ]
-    elif op == '>':
+    else:
         # split [ra, rb] into [ra, num], [num+1, rb]
-        assert ra <= num < rb
+        if not min(ra, rb) <= num < max(ra, rb):
+            print(instr, range)
+            assert False
+        # print(instr)
+        # print(range)
+        # print(f'({da}, {db}) -> ({da}, {dn}) ({dn+1},{db})')
         subranges = [
             LinearRange(domain=(da, dn), range=(ra, num)),
             LinearRange(domain=(dn+1, db), range=(range.forward(dn+1), rb))
         ]
-    else:
-        raise ValueError(op)
     return [r for subr in subranges for r in forward(instr, subr)]
 
 
@@ -180,6 +184,15 @@ if __name__ == '__main__':
         line = line.strip()
         instrs.append(parse_instr(line))
 
-    acc = -121310811262642
-    acc = evaluate(instrs, acc)
-    print(f'{acc=}')
+    # acc = -121310811262642
+    # acc = evaluate(instrs, acc)
+    # print(f'{acc=}')
+
+    MIN = -1_000_000
+    MAX = 1_000_000
+    init_range = LinearRange(domain=(MIN, MAX), range=(MIN, MAX))
+    ranges = [init_range]
+    for instr in instrs:
+        ranges = [subr for r in ranges for subr in forward(instr, r)]
+        print(ranges)
+        print('---')
