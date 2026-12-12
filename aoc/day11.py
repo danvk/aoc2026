@@ -150,6 +150,10 @@ class LinearRange:
         ra, rb = self.range
         return da <= db and abs(rb-ra) == abs(db-da)
 
+    def is_one_point(self):
+        da, db = self.domain
+        return da == db
+
 
 def check_merge_ranges(ranges: list[LinearRange]):
     for r in ranges:
@@ -226,6 +230,9 @@ if __name__ == '__main__':
         line = line.strip()
         instrs.append(parse_instr(line))
 
+    instrs_front = instrs[:len(instrs)//2]
+    instrs_back = instrs[len(instrs)//2:]
+
     # acc = -121310811262642
     # acc = evaluate(instrs, acc)
     # print(f'{acc=}')
@@ -234,18 +241,57 @@ if __name__ == '__main__':
     # MAX = 1_000_000
     init_range = LinearRange(domain=(MIN, MAX), range=(MIN, MAX))
     ranges = [init_range]
-    for i, instr in enumerate(instrs):
+    for i, instr in enumerate(instrs_front):
         ranges = [subr for r in ranges for subr in forward(instr, r)]
         # print(ranges)
-        print(f'--- {i} {len(ranges)=}')
+        # num_sole = sum(1 for r in ranges if r.is_one_point())
+        print(f'--- {i}/{len(instrs_front)} {len(ranges)=}')
 
-    # print(ranges)
+    print(ranges)
+    deltas = []
+    for r in ranges:
+        ra, rb = r.range
+        deltas.append((min(ra, rb), +1))
+        deltas.append((max(ra, rb), -1))
+    deltas.sort()
+    print(deltas)
+    last_x = MIN
+    cum = [(MIN, 0)]
+    for x, delta in deltas:
+        if x != last_x:
+            cum.append((x, cum[-1][1]))
+            last_x = x
+        cum[-1] = (last_x, cum[-1][1] + delta)
+    print(cum)
+
     # for r in ranges:
     #     if r.is_in_range(2026):
     #         print(r)
     #         print(r.reverse(2026))
-    ok_ranges = [
-        r.reverse(2026) for r in ranges if r.is_in_range(2026)
-    ]
-    print(len(ok_ranges))
-    print(ok_ranges)
+    # ok_ranges = [
+    #     r.reverse(2026) for r in ranges if r.is_in_range(2026)
+    # ]
+    # print(len(ok_ranges))
+    # print(ok_ranges)
+
+    accs = {2026}
+    print(accs)
+    print(f'{len(instrs_back)=}')
+    for n, instr in enumerate(reversed(instrs_back)):
+        accs = {a  for acc in accs for a in preimage(instr, acc)}
+        print(f'{n} / {len(instrs_back)} -> {len(accs)}')
+
+    print(accs)
+
+# forward:
+# --- 76 len(ranges)=17846568 in 3m20s
+
+
+# Plan:
+# - Run ~half the instructions forward to get piecewise intervals.
+# - Run the other half backwards to get points that map forward to 2026.
+# - Form disjoint intervals for the first half ranges with counts:
+#   - map range=[ra, rb] to [(ra, +1), (rb+1, -1)]
+#   - sort and convert this to a running tally
+# - For each number that maps to 2026 from the second half, use that structure
+#   to figure out how many numbers map to it.
