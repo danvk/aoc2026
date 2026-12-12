@@ -1,7 +1,7 @@
 # Tests for https://adventofcode.com/2026/day/11
 # Run from the repo root with:
 #   uv run --with pytest python -m pytest aoc/day11_test.py
-from aoc.day11 import LinearRange, evaluate, invert, parse_instr
+from aoc.day11 import LinearRange, evaluate, forward, parse_instr
 
 
 def test_evaluate():
@@ -14,19 +14,44 @@ def test_evaluate():
     assert 0 == evaluate(instrs, -50)
 
 
-def test_invert():
+
+def test_forward():
     instr = parse_instr("acc = acc + 100")
-    range = LinearRange(domain=(0, 10), range=(10, 20))
-    pre_range = invert(instr, range)
-    assert pre_range == [LinearRange(domain=(-100, -90), range=(10, 20))]
+    instr2 = parse_instr("acc = acc + 10 if acc < 20")
 
-    instr2 = parse_instr("acc = 100 - acc")
-    pre_range2 = invert(instr2, range)
-    assert pre_range2 == [LinearRange(domain=(90, 100), range=(20, 10))]
+    range = LinearRange(domain=(0, 100), range=(0, 100))
+    assert forward(instr, range) == [LinearRange(domain=(0, 100), range=(100, 200))]
 
-    instr3 = parse_instr("acc = acc + 100 if acc < 1000")
-    pre_range3 = invert(instr3, range)
-    assert pre_range3 == [LinearRange(domain=(-100, -90), range=(10, 20))]
+    assert forward(instr2, range) == [
+        LinearRange(domain=(0, 19), range=(10, 29)),
+        LinearRange(domain=(20, 100), range=(20, 100)),
+    ]
+
+    instr3 = parse_instr("acc = 10 - acc if acc > 10")
+    assert forward(instr3, range) == [
+        LinearRange(domain=(0, 10), range=(0, 10)),
+        LinearRange(domain=(11, 100), range=(-1, -90))
+    ]
+
+
+def test_range_forward_reverse():
+    range = LinearRange(domain=(0, 100), range=(100, 200))
+    assert range.forward(0) == 100
+    assert range.forward(50) == 150
+    assert range.forward(100) == 200
+
+    range2 = LinearRange(domain=(0, 100), range=(200, 100))
+    assert range2.forward(0) == 200
+    assert range2.forward(50) == 150
+    assert range2.forward(100) == 100
+
+    assert range.reverse(100) == 0
+    assert range.reverse(150) == 50
+    assert range.reverse(200) == 100
+
+    assert range2.reverse(200) == 0
+    assert range2.reverse(150) == 50
+    assert range2.reverse(100) == 100
 
 # []
 # acc = acc + 10 if acc < 20  [MIN - 100, 19] -> []
@@ -35,5 +60,5 @@ def test_invert():
 
 
 # acc = acc + 10 if acc < 20 [(MIN, 19) -> (MIN+10, 29), (20, MAX) -> (20, MAX)]
-# acc = acc + 100
+# acc = acc + 100            [(MIN, 19) -> (MIN+10, 29), (20, MAX) -> (20, MAX)]
 #

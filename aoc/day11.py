@@ -111,35 +111,66 @@ MAX = +1_000_000_000_000_000
 
 @dataclass
 class LinearRange:
+    # closed intervals
     domain: tuple[int, int]
     range: tuple[int, int]
 
+    def forward(self, n: int) -> int:
+        da, db = self.domain
+        assert da <= n <= db
+        ra, rb = self.range
+        return ra + (n - da) * (rb - ra) // (db - da)
 
-def invert(instr: Instr, range: LinearRange):
-    a, b = range.domain
-    pre_a = (a - instr.offset) * instr.sign
-    pre_b = (b - instr.offset) * instr.sign
+    def reverse(self, n: int) -> int:
+        ra, rb = self.range
+        assert min(ra, rb) <= n <= max(ra, rb)
+        da, db = self.domain
+        # n = (x - da) * (rb - ra) // (db - da) + ra
+        # (db - da) / (rb - ra) * (n - ra) = x - da
+        # (db - da) / (rb - ra) * (n - ra) + da = x
+        return (db - da) // (rb - ra) * (n - ra) + da
 
-    if not instr.condition:
-        # linear!
-        if pre_a < pre_b:
-            return [LinearRange(domain=(pre_a, pre_b), range=range.range)]
-        else:
-            ra, rb = range.range
-            return [LinearRange(domain=(pre_b, pre_a), range=(rb, ra))]
+
+def forward(instr: Instr, range: LinearRange):
+    ra, rb = range.range
 
     cond = instr.condition
-    pass_a = passes_condition(cond, pre_a)
-    pass_b = passes_condition(cond, pre_b)
-    if
+    pass_a = not cond or passes_condition(cond, ra)
+    pass_b = not cond or passes_condition(cond, rb)
 
-    op, num = instr.condition
-    # split the range into two that are unconditional
-    if op == '>':
-        domains = [
-            ()
+    if pass_a and pass_b:
+        ra = ra * instr.sign + instr.offset
+        rb = rb * instr.sign + instr.offset
+        return [LinearRange(domain=range.domain, range=(ra, rb))]
+    if not pass_a and not pass_b:
+        return [range]
+
+    assert cond
+    op, num = cond
+    da, db = range.domain
+    dn = range.reverse(num)
+    if op == '<':
+        # split [ra, rb] into [ra, num-1], [num, rb]
+        assert ra < num <= rb
+        # (da, db) -> (ra, rb)
+        # (?, ?) -> (ra, num-1)  passes
+        # (?, ?) -> (num, rb)    fails
+
+        # TODO: this could be more efficient; one will pass, one will fail
+        subranges = [
+            LinearRange(domain=(da, dn-1), range=(ra, range.forward(dn-1))),
+            LinearRange(domain=(dn, db), range=(num, rb))
         ]
-    raise NotImplementedError()
+    elif op == '>':
+        # split [ra, rb] into [ra, num], [num+1, rb]
+        assert ra <= num < rb
+        subranges = [
+            LinearRange(domain=(da, dn), range=(ra, num)),
+            LinearRange(domain=(dn+1, db), range=(range.forward(dn+1), rb))
+        ]
+    else:
+        raise ValueError(op)
+    return [r for subr in subranges for r in forward(instr, subr)]
 
 
 if __name__ == '__main__':
