@@ -121,6 +121,11 @@ class LinearRange:
         ra, rb = self.range
         return ra + (n - da) * (rb - ra) // (db - da)
 
+    def forward_no_check(self, n: int) -> int:
+        da, db = self.domain
+        ra, rb = self.range
+        return ra + (n - da) * (rb - ra) // (db - da)
+
     def reverse(self, n: int) -> int:
         ra, rb = self.range
         assert min(ra, rb) <= n <= max(ra, rb)
@@ -149,32 +154,28 @@ def forward(instr: Instr, range: LinearRange):
     op, num = cond
     da, db = range.domain
     dn = range.reverse(num)
-    sign = +1 if rb > ra else -1
-    if (op == '<' and sign == +1) or (op == '>' and sign == -1):
-        # split [ra, rb] into [ra, num-1], [num, rb]
-        assert min(ra, rb) < num <= max(ra, rb)
-        # (da, db) -> (ra, rb)
-        # (?, ?) -> (ra, num-1)  passes
-        # (?, ?) -> (num, rb)    fails
-
-        # TODO: this could be more efficient; one will pass, one will fail
-        subranges = [
-            LinearRange(domain=(da, dn-1), range=(ra, range.forward(dn-1))),
-            LinearRange(domain=(dn, db), range=(num, rb))
-        ]
-    else:
-        # split [ra, rb] into [ra, num], [num+1, rb]
-        if not min(ra, rb) <= num < max(ra, rb):
-            print(instr, range)
-            assert False
-        # print(instr)
-        # print(range)
-        # print(f'({da}, {db}) -> ({da}, {dn}) ({dn+1},{db})')
-        subranges = [
-            LinearRange(domain=(da, dn), range=(ra, num)),
-            LinearRange(domain=(dn+1, db), range=(range.forward(dn+1), rb))
-        ]
-    return [r for subr in subranges for r in forward(instr, subr)]
+    subdomains = []
+    if dn - 1 >= da:
+        subdomains.append((da, dn-1))
+    subdomains.append((dn, dn))
+    if dn + 1 <= db:
+        subdomains.append((dn+1, db))
+    subranges = [
+        LinearRange(domain=(da, db), range=(range.forward(da), range.forward(db)))
+        for da, db in subdomains
+    ]
+    subrs = [r for subr in subranges for r in forward(instr, subr)]
+    # try to eliminate the middle one if possible
+    # if len(subrs) == 3:
+    #     midr = subrs[1]
+    #     dn1, dn2 = midr.domain
+    #     assert dn1 == dn2
+    #     if subrs[0].forward_no_check(dn1) == midr.forward(dn1):
+    #         r0 = subrs[0]
+    #         return [
+    #             LinearRange()
+    #         ]
+    return subrs
 
 
 if __name__ == '__main__':

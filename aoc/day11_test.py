@@ -24,12 +24,14 @@ def test_forward():
 
     assert forward(instr2, range) == [
         LinearRange(domain=(0, 19), range=(10, 29)),
-        LinearRange(domain=(20, 100), range=(20, 100)),
+        LinearRange(domain=(20, 20), range=(20, 20)),
+        LinearRange(domain=(21, 100), range=(21, 100)),
     ]
 
     instr3 = parse_instr("acc = 10 - acc if acc > 10")
     assert forward(instr3, range) == [
-        LinearRange(domain=(0, 10), range=(0, 10)),
+        LinearRange(domain=(0, 9), range=(0, 9)),
+        LinearRange(domain=(10, 10), range=(10, 10)),
         LinearRange(domain=(11, 100), range=(-1, -90))
     ]
 
@@ -60,9 +62,10 @@ def test_range1():
     assert evaluate([instr], 100) == 100
     assert evaluate([instr], 101) == 99
     assert forward(instr, range) == [
-        LinearRange(domain=(0, 99), range=(0, 101)),
+        LinearRange(domain=(0, 99), range=(0, 99)),
         LinearRange(domain=(100, 100), range=(100, 100))
     ]
+
 
 # []
 # acc = acc + 10 if acc < 20  [MIN - 100, 19] -> []
