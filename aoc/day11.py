@@ -4,7 +4,8 @@ import fileinput
 import sys
 from collections.abc import Iterable
 from dataclasses import dataclass
-
+import time
+from tqdm import tqdm
 
 @dataclass
 class Instr:
@@ -230,8 +231,9 @@ if __name__ == '__main__':
         line = line.strip()
         instrs.append(parse_instr(line))
 
-    instrs_front = instrs[:len(instrs)//2]
-    instrs_back = instrs[len(instrs)//2:]
+    mid = 76  # len(instrs)//2
+    instrs_front = instrs[:mid]
+    instrs_back = instrs[mid:]
 
     # acc = -121310811262642
     # acc = evaluate(instrs, acc)
@@ -241,20 +243,22 @@ if __name__ == '__main__':
     # MAX = 1_000_000
     init_range = LinearRange(domain=(MIN, MAX), range=(MIN, MAX))
     ranges = [init_range]
-    for i, instr in enumerate(instrs_front):
+    print(time.ctime())
+    for i, instr in tqdm(enumerate(instrs_front), total=len(instrs_front)):
         ranges = [subr for r in ranges for subr in forward(instr, r)]
         # print(ranges)
         # num_sole = sum(1 for r in ranges if r.is_one_point())
         print(f'--- {i}/{len(instrs_front)} {len(ranges)=}')
 
-    print(ranges)
+    print(time.ctime())
+    # print(ranges)
     deltas = []
     for r in ranges:
         ra, rb = r.range
         deltas.append((min(ra, rb), +1))
         deltas.append((max(ra, rb) + 1, -1))
     deltas.sort()
-    print(deltas)
+    # print(deltas)
     last_x = MIN
     cum = [(MIN, 0)]
     for x, delta in deltas:
@@ -262,7 +266,7 @@ if __name__ == '__main__':
             cum.append((x, cum[-1][1]))
             last_x = x
         cum[-1] = (last_x, cum[-1][1] + delta)
-    print(cum)
+    # print(cum)
 
     # for r in ranges:
     #     if r.is_in_range(2026):
@@ -275,16 +279,19 @@ if __name__ == '__main__':
     # print(ok_ranges)
 
     accs = {2026}
-    print(accs)
+    # print(accs)
+    print(time.ctime())
     print(f'{len(instrs_back)=}')
-    for n, instr in enumerate(reversed(instrs_back)):
+    for n, instr in tqdm(enumerate(reversed(instrs_back)), total=len(instrs_back)):
         accs = {a  for acc in accs for a in preimage(instr, acc)}
         print(f'{n} / {len(instrs_back)} -> {len(accs)}')
 
-    print(accs)
+    # print(accs)
 
+    print(time.ctime())
     part2 = 0
-    for x in accs:
+    # TODO: binary search or parallel scan
+    for x in tqdm(accs, smoothing=0):
         # count_direct = 0
         # for r in ranges:
         #     if r.is_in_range(x):
@@ -294,8 +301,9 @@ if __name__ == '__main__':
             if v > x:
                 break
             count = c
-        print(f'{x} x {count}')
+        # print(f'{x} x {count}')
         part2 += count
+    print(time.ctime())
     print(f'{part2=}')
 
 # forward:
