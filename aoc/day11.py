@@ -283,6 +283,20 @@ if __name__ == '__main__':
 
     print(accs)
 
+    part2 = 0
+    for x in accs:
+        count = 0
+        for r in ranges:
+            if r.is_in_range(x):
+                count += 1
+        # for v, c in cum:
+        #     if v > x:
+        #         break
+        #     count = c
+        print(f'{x} x {count}')
+        part2 += count
+    print(f'{part2=}')
+
 # forward:
 # --- 76 len(ranges)=17846568 in 3m20s
 
