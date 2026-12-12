@@ -119,11 +119,15 @@ class LinearRange:
         da, db = self.domain
         assert da <= n <= db, f'{da} <= {n} <= {db}'
         ra, rb = self.range
+        if da == db:
+            return ra
         return ra + (n - da) * (rb - ra) // (db - da)
 
     def forward_no_check(self, n: int) -> int:
         da, db = self.domain
         ra, rb = self.range
+        if da == db:
+            return ra
         return ra + (n - da) * (rb - ra) // (db - da)
 
     def reverse(self, n: int) -> int:
@@ -134,6 +138,35 @@ class LinearRange:
         # (db - da) / (rb - ra) * (n - ra) = x - da
         # (db - da) / (rb - ra) * (n - ra) + da = x
         return (db - da) // (rb - ra) * (n - ra) + da
+
+    def is_in_range(self, n: int) -> bool:
+        ra, rb = self.range
+        return ra <= n <= rb if ra < rb else rb <= n <= ra
+
+
+def merge_ranges(ranges: list[LinearRange]) -> list[LinearRange]:
+    if len(ranges) != 3:
+        return ranges
+    a, b, c = ranges
+    if b.domain[0] != b.domain[1]:
+        return ranges
+    bx = b.domain[0]
+    bv = b.range[0]
+    assert b.range[0] == b.range[1]
+
+    if a.forward_no_check(bx) == bv:
+        # merge b into a
+        return [
+            LinearRange(domain=(a.domain[0], bx), range=(a.range[0], bv)),
+            c
+        ]
+    elif c.forward_no_check(bx) == bv:
+        # merge b into c
+        return [
+            a,
+            LinearRange(domain=(bx, c.domain[1]), range=(bv, c.range[1])),
+        ]
+    return ranges
 
 
 def forward(instr: Instr, range: LinearRange):
@@ -154,28 +187,15 @@ def forward(instr: Instr, range: LinearRange):
     op, num = cond
     da, db = range.domain
     dn = range.reverse(num)
-    subdomains = []
-    if dn - 1 >= da:
-        subdomains.append((da, dn-1))
-    subdomains.append((dn, dn))
-    if dn + 1 <= db:
-        subdomains.append((dn+1, db))
+    subdomains = [(da, dn-1), (dn, dn), (dn+1, db)]
+    subdomains = [sd for sd in subdomains if sd[0] <= sd[1]]
+
     subranges = [
         LinearRange(domain=(da, db), range=(range.forward(da), range.forward(db)))
         for da, db in subdomains
     ]
     subrs = [r for subr in subranges for r in forward(instr, subr)]
-    # try to eliminate the middle one if possible
-    # if len(subrs) == 3:
-    #     midr = subrs[1]
-    #     dn1, dn2 = midr.domain
-    #     assert dn1 == dn2
-    #     if subrs[0].forward_no_check(dn1) == midr.forward(dn1):
-    #         r0 = subrs[0]
-    #         return [
-    #             LinearRange()
-    #         ]
-    return subrs
+    return merge_ranges(subrs)
 
 
 if __name__ == '__main__':
@@ -189,11 +209,17 @@ if __name__ == '__main__':
     # acc = evaluate(instrs, acc)
     # print(f'{acc=}')
 
-    MIN = -1_000_000
-    MAX = 1_000_000
+    # MIN = -1_000_000
+    # MAX = 1_000_000
     init_range = LinearRange(domain=(MIN, MAX), range=(MIN, MAX))
     ranges = [init_range]
-    for instr in instrs:
+    for i, instr in enumerate(instrs):
         ranges = [subr for r in ranges for subr in forward(instr, r)]
-        print(ranges)
-        print('---')
+        # print(ranges)
+        print(f'--- {i} {len(ranges)=}')
+
+    print(ranges)
+    ok_ranges = [
+        r for r in ranges if r.is_in_range(2026)
+    ]
+    print(len(ok_ranges))

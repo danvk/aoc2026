@@ -1,7 +1,7 @@
 # Tests for https://adventofcode.com/2026/day/11
 # Run from the repo root with:
 #   uv run --with pytest python -m pytest aoc/day11_test.py
-from aoc.day11 import LinearRange, evaluate, forward, parse_instr
+from aoc.day11 import LinearRange, evaluate, forward, merge_ranges, parse_instr
 
 
 def test_evaluate():
@@ -24,14 +24,23 @@ def test_forward():
 
     assert forward(instr2, range) == [
         LinearRange(domain=(0, 19), range=(10, 29)),
-        LinearRange(domain=(20, 20), range=(20, 20)),
-        LinearRange(domain=(21, 100), range=(21, 100)),
+        LinearRange(domain=(20, 100), range=(20, 100)),
     ]
 
     instr3 = parse_instr("acc = 10 - acc if acc > 10")
     assert forward(instr3, range) == [
+        LinearRange(domain=(0, 10), range=(0, 10)),
+        LinearRange(domain=(11, 100), range=(-1, -90))
+    ]
+
+
+def test_merge_ranges():
+    assert merge_ranges([
         LinearRange(domain=(0, 9), range=(0, 9)),
         LinearRange(domain=(10, 10), range=(10, 10)),
+        LinearRange(domain=(11, 100), range=(-1, -90))
+    ]) == [
+        LinearRange(domain=(0, 10), range=(0, 10)),
         LinearRange(domain=(11, 100), range=(-1, -90))
     ]
 
