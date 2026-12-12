@@ -283,3 +283,8 @@ while True:
 # print_grid(grid)
 
 # print_grid(grid)
+
+# New idea:
+# - Try forcing _every_ possible pipe on an open cell.
+# - If, for any cell, only one pipe produces a possible grid, then that's progress.
+# - If not, explore the cell that forces the most other cells.
