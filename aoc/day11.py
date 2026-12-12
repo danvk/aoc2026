@@ -252,7 +252,7 @@ if __name__ == '__main__':
     for r in ranges:
         ra, rb = r.range
         deltas.append((min(ra, rb), +1))
-        deltas.append((max(ra, rb), -1))
+        deltas.append((max(ra, rb) + 1, -1))
     deltas.sort()
     print(deltas)
     last_x = MIN
@@ -285,14 +285,15 @@ if __name__ == '__main__':
 
     part2 = 0
     for x in accs:
+        # count_direct = 0
+        # for r in ranges:
+        #     if r.is_in_range(x):
+        #         count_direct += 1
         count = 0
-        for r in ranges:
-            if r.is_in_range(x):
-                count += 1
-        # for v, c in cum:
-        #     if v > x:
-        #         break
-        #     count = c
+        for v, c in cum:
+            if v > x:
+                break
+            count = c
         print(f'{x} x {count}')
         part2 += count
     print(f'{part2=}')
