@@ -120,20 +120,22 @@ class LinearRange:
         assert da <= n <= db, f'{da} <= {n} <= {db}'
         ra, rb = self.range
         if da == db:
-            return ra
+            return ra + (n - da)
         return ra + (n - da) * (rb - ra) // (db - da)
 
     def forward_no_check(self, n: int) -> int:
         da, db = self.domain
         ra, rb = self.range
         if da == db:
-            return ra
+            return ra + (n - da)
         return ra + (n - da) * (rb - ra) // (db - da)
 
     def reverse(self, n: int) -> int:
         ra, rb = self.range
         assert min(ra, rb) <= n <= max(ra, rb)
         da, db = self.domain
+        if da == db:
+            return da
         # n = (x - da) * (rb - ra) // (db - da) + ra
         # (db - da) / (rb - ra) * (n - ra) = x - da
         # (db - da) / (rb - ra) * (n - ra) + da = x
@@ -142,6 +144,25 @@ class LinearRange:
     def is_in_range(self, n: int) -> bool:
         ra, rb = self.range
         return ra <= n <= rb if ra < rb else rb <= n <= ra
+
+    def is_valid(self):
+        da, db = self.domain
+        ra, rb = self.range
+        return da <= db and abs(rb-ra) == abs(db-da)
+
+
+def check_merge_ranges(ranges: list[LinearRange]):
+    for r in ranges:
+        if not r.is_valid():
+            print(r)
+            assert False
+    rs = merge_ranges(ranges)
+    for r in rs:
+        if not r.is_valid():
+            print(ranges)
+            print(r)
+            assert False
+    return rs
 
 
 def merge_ranges(ranges: list[LinearRange]) -> list[LinearRange]:
@@ -195,7 +216,7 @@ def forward(instr: Instr, range: LinearRange):
         for da, db in subdomains
     ]
     subrs = [r for subr in subranges for r in forward(instr, subr)]
-    return merge_ranges(subrs)
+    return check_merge_ranges(subrs)
 
 
 if __name__ == '__main__':
@@ -219,7 +240,11 @@ if __name__ == '__main__':
         print(f'--- {i} {len(ranges)=}')
 
     print(ranges)
+    for r in ranges:
+        if r.is_in_range(2026):
+            print(r)
+            print(r.reverse(2026))
     ok_ranges = [
-        r for r in ranges if r.is_in_range(2026)
+        r.reverse(2026) for r in ranges if r.is_in_range(2026)
     ]
     print(len(ok_ranges))

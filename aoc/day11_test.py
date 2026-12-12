@@ -14,7 +14,6 @@ def test_evaluate():
     assert 0 == evaluate(instrs, -50)
 
 
-
 def test_forward():
     instr = parse_instr("acc = acc + 100")
     instr2 = parse_instr("acc = acc + 10 if acc < 20")
@@ -43,6 +42,22 @@ def test_merge_ranges():
         LinearRange(domain=(0, 10), range=(0, 10)),
         LinearRange(domain=(11, 100), range=(-1, -90))
     ]
+
+    # Merging single-value ranges is tricky
+    assert (
+        merge_ranges(
+            [
+                LinearRange(domain=(415, 415), range=(2385, 2385)),
+                LinearRange(domain=(416, 416), range=(2385, 2385)),
+                LinearRange(domain=(417, 419), range=(2386, 2388)),
+            ]
+        )
+        ==
+            [
+                LinearRange(domain=(415, 415), range=(2385, 2385)),
+                LinearRange(domain=(416, 419), range=(2385, 2388)),
+            ]
+    )
 
 
 def test_range_forward_reverse():
