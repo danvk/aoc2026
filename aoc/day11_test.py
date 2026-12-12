@@ -22,4 +22,8 @@ def test_invert():
 
     instr2 = parse_instr("acc = 100 - acc")
     pre_range2 = invert(instr2, range)
-    assert pre_range2 == [LinearRange(domain=(100, 90), range=(10, 20))]
+    assert pre_range2 == [LinearRange(domain=(90, 100), range=(20, 10))]
+
+    instr3 = parse_instr("acc = acc + 100 if acc < 1000")
+    pre_range3 = invert(instr3, range)
+    assert pre_range3 == [LinearRange(domain=(-100, -90), range=(10, 20))]
