@@ -266,17 +266,6 @@ if __name__ == '__main__':
             cum.append((x, cum[-1][1]))
             last_x = x
         cum[-1] = (last_x, cum[-1][1] + delta)
-    # print(cum)
-
-    # for r in ranges:
-    #     if r.is_in_range(2026):
-    #         print(r)
-    #         print(r.reverse(2026))
-    # ok_ranges = [
-    #     r.reverse(2026) for r in ranges if r.is_in_range(2026)
-    # ]
-    # print(len(ok_ranges))
-    # print(ok_ranges)
 
     accs = {2026}
     # print(accs)
