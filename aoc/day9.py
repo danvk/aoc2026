@@ -20,14 +20,6 @@ PIPES = {
 }
 PIECES = ['.','#']+list(PIPES.keys())
 
-grid = {}
-
-for y, line in enumerate(fileinput.input()):
-    line = line.strip()
-    for x, c in enumerate(line):
-        grid[(x, y)] = c
-        assert c in PIECES
-
 
 def print_grid(g):
     maxx, maxy = max(g.keys())
@@ -36,9 +28,6 @@ def print_grid(g):
             print(g[(x, y)], end='')
         print()
 
-
-print_grid(grid)
-print('---')
 
 def candidates(g, pos):
     x, y = pos
@@ -79,6 +68,11 @@ def candidates(g, pos):
             if n == 'no':
                 is_cand = False
                 break
+        # Every neighbor that points at us must be connected to.
+        for d, v in ns.items():
+            if v == 'yes' and d not in ds:
+                is_cand = False
+                break
         if is_cand:
             cands.append(sym)
     return cands
@@ -105,9 +99,6 @@ def complete_grid(g):
                 if g.get((nx, ny), '#') == '.':
                     fringe.add((nx, ny))
 
-complete_grid(grid)
-print_grid(grid)
-# print(candidates(grid, (1, 0)))
 
 SCORES = {
     '|': 2,
@@ -135,8 +126,6 @@ def grid_score(g):
         # print(f'{c}@{x},{y}: {score}*{pos_factor}={score*pos_factor}')
     return total
 
-
-print(grid_score(grid))
 
 def is_complete(g):
     for v in g.values():
@@ -171,8 +160,7 @@ def follow(pos, g):
 
         if len(nexts) == 1:
             n = nexts[0]
-            # if n == seq[0]:
-            if n in seq:
+            if n == seq[0]:
                 return seq, True
             else:
                 seq.append(n)
@@ -180,6 +168,7 @@ def follow(pos, g):
                 pos = n
         else:
             # must be initial, pick a random one
+            assert prev_pos is None, f'{pos} ({c}) was entered from {prev_pos}, which it does not connect to'
             n = nexts[0]
             seq.append(n)
             prev_pos = pos
@@ -240,42 +229,60 @@ def step(g):
         # look for a small cycle
     return results
 
-# TODO: try each choice for one cell, fill what you can, then repeat.
-# hopefully you wind up with a unique grid without contradictions.
-# it would be nice if I don't have to implement a cycle detector.
-# while not is_complete(grid):
-grids = [grid]
-next_grids = []
-i = 0
-while True:
-    print(f'{i} {len(grids)}')
-    i += 1
+if __name__ == '__main__':
+    grid = {}
+
+    for y, line in enumerate(fileinput.input()):
+        line = line.strip()
+        for x, c in enumerate(line):
+            grid[(x, y)] = c
+            assert c in PIECES
+
+    print_grid(grid)
+    print('---')
+
+    complete_grid(grid)
+    print_grid(grid)
+    # print(candidates(grid, (1, 0)))
+
+    print(grid_score(grid))
+
+    # TODO: try each choice for one cell, fill what you can, then repeat.
+    # hopefully you wind up with a unique grid without contradictions.
+    # it would be nice if I don't have to implement a cycle detector.
+    # while not is_complete(grid):
+    grids = [grid]
     next_grids = []
-    for j, g in enumerate(grids):
-        ngs = step(g)
-        print(f'  {j}/{len(grids)} -> {len(ngs)}')
-        oks = []
-        for ng in ngs:
-            if has_short_cycle(ng):
-                # print('Tossing grid with short cycle:')
-                # print_grid(ng)
-                # print('---')
-                continue
-            if is_complete(ng):
-                print('complete grid!')
-                print_grid(ng)
-                print(grid_score(ng))
-                sys.exit(0)
-            num_open, num_set = 0, 0
-            for v in ng.values():
-                if v == '.':
-                    num_open += 1
-                else:
-                    num_set += 1
-            print(f'    {num_open=} {num_set=}')
-            oks.append(ng)
-        next_grids += oks
-    grids = next_grids
+    i = 0
+    while True:
+        print(f'{i} {len(grids)}')
+        i += 1
+        next_grids = []
+        for j, g in enumerate(grids):
+            ngs = step(g)
+            print(f'  {j}/{len(grids)} -> {len(ngs)}')
+            oks = []
+            for ng in ngs:
+                if has_short_cycle(ng):
+                    # print('Tossing grid with short cycle:')
+                    # print_grid(ng)
+                    # print('---')
+                    continue
+                if is_complete(ng):
+                    print('complete grid!')
+                    print_grid(ng)
+                    print(grid_score(ng))
+                    sys.exit(0)
+                num_open, num_set = 0, 0
+                for v in ng.values():
+                    if v == '.':
+                        num_open += 1
+                    else:
+                        num_set += 1
+                print(f'    {num_open=} {num_set=}')
+                oks.append(ng)
+            next_grids += oks
+        grids = next_grids
 
 # print(len(g1))
 # assert len(g1) == 1
