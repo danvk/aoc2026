@@ -53,7 +53,7 @@ DXDYs = [
 ]
 
 
-def open_edges(g):
+def open_edges_mundane(g):
     maxx, maxy = max(g.keys())
     edges = []
     for x in range(0, maxx+1):
@@ -79,7 +79,7 @@ def mundane_neighbors(g, pos):
 
 def solve_mundane(g):
     """Find all paths across a mundane grid."""
-    entries = open_edges(g)
+    entries = open_edges_mundane(g)
     out = {}
     for name, coord in entries:
         ds, _parents = dijkstra({coord}, mundane_neighbors, g)
@@ -90,6 +90,15 @@ def solve_mundane(g):
                 outs[name2] = d
         out[name] = outs
     return out
+
+
+def open_edges_rec1(g, mundanes):
+    pass
+
+
+def solve_rec1(g, mundanes):
+    # find all the open edges
+    pass
 
 
 if __name__ == '__main__':
@@ -137,7 +146,7 @@ if __name__ == '__main__':
 
 
 # Idea:
-# - For each "mundane" grid, find the shortest paths between
+# x For each "mundane" grid, find the shortest paths between
 #   each entry/exit using BFS. Label these (left, Y), (right, Y),
 #   (top, X), (bottom, X).
 # - For each first-level recursive grid, do the same but using
@@ -146,3 +155,8 @@ if __name__ == '__main__':
 # - Relabel the entrance/exits so that they're "flat", i.e. the
 #   same (left, Y) or (top, X) scheme.
 # - Rinse & repeat and hope it doesn't blow up too much.
+
+# Notes
+# - Significant variance in connectivity by room.
+#   Some have full, some have limited, some have none.
+#   That gives me some hope that this won't blow up.
