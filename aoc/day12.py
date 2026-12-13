@@ -77,6 +77,19 @@ def mundane_neighbors(g, pos):
             yield (n, 1)
 
 
+def solve_mundane(g):
+    """Find all paths across a mundane grid."""
+    entries = open_edges(g)
+    out = []
+    for name, coord in entries:
+        ds, _parents = dijkstra({coord}, mundane_neighbors, g)
+        for name2, coord2 in entries:
+            d = ds.get(coord2)
+            if d:
+                out.append((d, (name, coord), (name2, coord2)))
+    return out
+
+
 if __name__ == '__main__':
     chunks = [[]]
     for line in fileinput.input():
@@ -115,7 +128,9 @@ if __name__ == '__main__':
         dg[p] = str(d) if d is not None else c
 
     print_grid(dg)
-    print(open_edges(g))
+    # print(open_edges(g))
+    paths = solve_mundane(g)
+    print(paths)
 
 
 # Idea:
