@@ -80,13 +80,15 @@ def mundane_neighbors(g, pos):
 def solve_mundane(g):
     """Find all paths across a mundane grid."""
     entries = open_edges(g)
-    out = []
+    out = {}
     for name, coord in entries:
         ds, _parents = dijkstra({coord}, mundane_neighbors, g)
+        outs = {}
         for name2, coord2 in entries:
             d = ds.get(coord2)
             if d:
-                out.append((d, (name, coord), (name2, coord2)))
+                outs[(name2, coord2)] = d
+        out[(name, coord)] = outs
     return out
 
 
@@ -129,8 +131,9 @@ if __name__ == '__main__':
 
     print_grid(dg)
     # print(open_edges(g))
-    paths = solve_mundane(g)
-    print(paths)
+    for room, (mundane, _recursive) in rooms.items():
+        paths = solve_mundane(mundane)
+        print(room, paths)
 
 
 # Idea:
