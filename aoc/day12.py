@@ -53,6 +53,22 @@ DXDYs = [
 ]
 
 
+def open_edges(g):
+    maxx, maxy = max(g.keys())
+    edges = []
+    for x in range(0, maxx+1):
+        if g.get((x, 0)) == '.':
+            edges.append(('top', (x, 0)))
+        if g.get((x, maxy)) == '.':
+            edges.append(('bottom', (x, maxy)))
+    for y in range(0, maxy):
+        if g.get((0, y)) == '.':
+            edges.append(('left', (0, y)))
+        if g.get((maxx, y)) == '.':
+            edges.append(('right', (maxx, y)))
+    return edges
+
+
 def mundane_neighbors(g, pos):
     x, y = pos
     for dx, dy in DXDYs:
@@ -99,6 +115,7 @@ if __name__ == '__main__':
         dg[p] = str(d) if d is not None else c
 
     print_grid(dg)
+    print(open_edges(g))
 
 
 # Idea:
