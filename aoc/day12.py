@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 # https://adventofcode.com/2026/day/12
 import fileinput
+import heapq
 
 
 def parse_grid(lines):
@@ -20,31 +21,84 @@ def print_grid(g):
         print()
 
 
-chunks = [[]]
-for line in fileinput.input():
-    line = line.strip()
-    if not line:
-        chunks += [[]]
-    else:
-        chunks[-1].append(line)
+def dijkstra(starts: set, nexts, ctx):
+    distances = {}
+    parents = {}
+    fringe = [(0, s) for s in starts]
+    heapq.heapify(fringe)
+    while fringe:
+        d0, s = heapq.heappop(fringe)
+        d_prev = distances.get(d0)
+        if d_prev is not None and d_prev <= d0:
+            continue  # already found a shorter path
+        distances[s] = d0
 
-rooms = {}
-for i in range(0, len(chunks), 4):
-    chunk = chunks[i:i+4]
-    room_chunk = chunk[0]
-    assert len(room_chunk) == 1
-    room = room_chunk[0][-3:-2]
-    recursive = parse_grid(chunk[1])
-    mundane = parse_grid(chunk[2])
-    rooms[room] = (mundane, recursive)
+        # could check for termination here.
+        for n, dn in nexts(ctx, s):
+            d = d0 + dn
+            # could add early out for max distance here
+            d_prev = distances.get(n)
+            if d_prev is None or d < d_prev:
+                heapq.heappush(fringe, (d, n))
+                parents[n] = s
+
+    return distances, parents
 
 
-for room, (mundane, recursive) in rooms.items():
-    print(f'Room {room}:')
-    print('Mundane:')
-    print_grid(mundane)
-    print('Recursive:')
-    print_grid(recursive)
+DXDYs = [
+    (-1, 0),
+    (+1, 0),
+    (0, -1),
+    (0, +1)
+]
+
+
+def mundane_neighbors(g, pos):
+    x, y = pos
+    for dx, dy in DXDYs:
+        n = x + dx, y + dy
+        if g.get(n) == '.':
+            yield (n, 1)
+
+
+if __name__ == '__main__':
+    chunks = [[]]
+    for line in fileinput.input():
+        line = line.strip()
+        if not line:
+            chunks += [[]]
+        else:
+            chunks[-1].append(line)
+
+    rooms = {}
+    for i in range(0, len(chunks), 4):
+        chunk = chunks[i:i+4]
+        room_chunk = chunk[0]
+        assert len(room_chunk) == 1
+        room = room_chunk[0][-3:-2]
+        recursive = parse_grid(chunk[1])
+        mundane = parse_grid(chunk[2])
+        rooms[room] = (mundane, recursive)
+
+
+    for room, (mundane, recursive) in rooms.items():
+        print(f'Room {room}:')
+        print('Mundane:')
+        print_grid(mundane)
+        print('Recursive:')
+        print_grid(recursive)
+
+    print('---')
+    g = rooms['T'][0]
+    starts = {(0, 2)}
+    ds, parents = dijkstra(starts, mundane_neighbors, g)
+    print(ds)
+    dg = {}
+    for p, c in g.items():
+        d = ds.get(p)
+        dg[p] = str(d) if d is not None else c
+
+    print_grid(dg)
 
 
 # Idea:
