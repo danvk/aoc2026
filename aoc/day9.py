@@ -3,8 +3,6 @@
 import fileinput
 import sys
 
-from tqdm import tqdm
-
 DXDYs = [
     (-1, 0),
     (+1, 0),
@@ -203,59 +201,49 @@ def has_short_cycle(g):
                 return True
     return False
 
-def num_open(g):
-    return sum(1 for v in g.values() if v == '.')
-
-
-def is_possible(g):
-    for p, ch in g.items():
-        if ch == '.' and candidates(g, p) == []:
-            return False
-    return True
-
-
-def force(g, pos):
-    """Try every candidate for pos. Returns the list of possible resulting grids."""
-    results = []
-    for c in candidates(g, pos):
-        ng = {**g}
-        ng[pos] = c
-        complete_grid(ng)
-        if is_possible(ng):
-            results.append(ng)
-    return results
-
-
 def step(g):
-    open_cells = [pos for pos, c in g.items() if c == '.']
-    if not open_cells:
-        return [g]
-    made_progress = False
-    best = None  # (num cells forced, pos, results) for the fallback
-    for pos in tqdm(open_cells):
-        if g[pos] != '.':
-            continue  # filled in by an earlier forced cell
-        results = force(g, pos)
-        if len(results) == 0:
-            return []  # no possible pipe for this cell; g is impossible
-        if len(results) == 1:
-            g = results[0]
-            print(f'Cell {pos} has only one possibility!')
-            made_progress = True
+    choices = []
+    for pos, c in g.items():
+        if c != '.':
             continue
-        n_forced = sum(num_open(g) - num_open(r) for r in results)
-        if best is None or n_forced > best[0]:
-            best = (n_forced, pos, results)
 
-    if made_progress:
-        return [g]
+        cs = candidates(g, pos)
+        # if len(cs) == 2:
+        # print(f'{pos} is one of {cs}')
+        choices.append((len(cs), pos, cs))
 
-    # No cell had a single possibility; branch on the one that forces the most other cells.
-    assert best
-    _, pos, results = best
+    choices.sort()
+
+    _, pos, choices = choices[0]
+    # print(f'forcing {pos} to {choices}')
+    results = []
+    in_g = g
+    for c in choices:
+        g = {**in_g}
+        g[pos] = c
+        # print_grid(g)
+        # print(' ')
+        complete_grid(g)
+        # print_grid(g)
+        # print('----')
+        any_impossible = False
+        for p, ch in g.items():
+            if ch == '.' and candidates(g, p) == []:
+                any_impossible = True
+                break
+        if not any_impossible:
+            results.append(g)
+            # print('possible')
+        # else:
+        #     print('impossible')
+        # print(candidates(g, (1, 4)))
+        # look for a small cycle
     return results
 
-
+# TODO: try each choice for one cell, fill what you can, then repeat.
+# hopefully you wind up with a unique grid without contradictions.
+# it would be nice if I don't have to implement a cycle detector.
+# while not is_complete(grid):
 grids = [grid]
 next_grids = []
 i = 0
@@ -278,9 +266,25 @@ while True:
                 print_grid(ng)
                 print(grid_score(ng))
                 sys.exit(0)
-            n_open = num_open(ng)
-            n_set = len(ng) - n_open
-            print(f'    {n_open=} {n_set=}')
+            num_open, num_set = 0, 0
+            for v in ng.values():
+                if v == '.':
+                    num_open += 1
+                else:
+                    num_set += 1
+            print(f'    {num_open=} {num_set=}')
             oks.append(ng)
         next_grids += oks
     grids = next_grids
+
+# print(len(g1))
+# assert len(g1) == 1
+# grid = g1[0]
+# print_grid(grid)
+
+# print_grid(grid)
+
+# New idea:
+# - Try forcing _every_ possible pipe on an open cell.
+# - If, for any cell, only one pipe produces a possible grid, then that's progress.
+# - If not, explore the cell that forces the most other cells.
