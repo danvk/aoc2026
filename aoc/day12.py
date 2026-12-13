@@ -23,7 +23,7 @@ def print_grid(g):
 
 def dijkstra(starts: set, nexts, ctx):
     distances = {}
-    parents = {}
+    parents = {}  # TODO: could ditch parents if need be
     fringe = [(0, s) for s in starts]
     heapq.heapify(fringe)
     while fringe:
@@ -58,14 +58,14 @@ def open_edges(g):
     edges = []
     for x in range(0, maxx+1):
         if g.get((x, 0)) == '.':
-            edges.append(('top', (x, 0)))
+            edges.append((('top', x), (x, 0)))
         if g.get((x, maxy)) == '.':
-            edges.append(('bottom', (x, maxy)))
+            edges.append((('bottom', x), (x, maxy)))
     for y in range(0, maxy):
         if g.get((0, y)) == '.':
-            edges.append(('left', (0, y)))
+            edges.append((('left', y), (0, y)))
         if g.get((maxx, y)) == '.':
-            edges.append(('right', (maxx, y)))
+            edges.append((('right', y), (maxx, y)))
     return edges
 
 
@@ -87,8 +87,8 @@ def solve_mundane(g):
         for name2, coord2 in entries:
             d = ds.get(coord2)
             if d:
-                outs[(name2, coord2)] = d
-        out[(name, coord)] = outs
+                outs[name2] = d
+        out[name] = outs
     return out
 
 
