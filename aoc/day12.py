@@ -56,12 +56,12 @@ DXDYs = [
 def open_edges_mundane(g):
     maxx, maxy = max(g.keys())
     edges = []
-    for x in range(0, maxx+1):
+    for x in range(maxx+1):
         if g.get((x, 0)) == '.':
             edges.append((('top', x), (x, 0)))
         if g.get((x, maxy)) == '.':
             edges.append((('bottom', x), (x, maxy)))
-    for y in range(0, maxy):
+    for y in range(maxy):
         if g.get((0, y)) == '.':
             edges.append((('left', y), (0, y)))
         if g.get((maxx, y)) == '.':
@@ -93,7 +93,28 @@ def solve_mundane(g):
 
 
 def open_edges_rec1(g, mundanes):
-    pass
+    edges = []
+    maxx, maxy = max(g.keys())
+    w, h = 1 + maxx, 1 + maxy
+    assert w == h
+    for x in range(w):
+        edges.append((('top', x), (x, 0)))
+        edges.append((('bottom', x), (x, maxy)))
+    for y in range(h):
+        edges.append((('left', y), (0, y)))
+        edges.append((('right', y), (maxx, y)))
+    print(edges)
+    rec_edges = []
+    for (side, side_pos), coord in edges:
+        p = g.get(coord)
+        rg = mundanes[p]
+        print(side, side_pos, coord, p, rg)
+        for (r_side, r_pos) in rg:
+            if r_side == side:
+                x, y = coord
+                rec_edges.append(((side, side_pos * w + r_pos), coord, (r_side, r_pos)))
+    rec_edges.sort()
+    return rec_edges
 
 
 def solve_rec1(g, mundanes):
@@ -140,9 +161,15 @@ if __name__ == '__main__':
 
     print_grid(dg)
     # print(open_edges(g))
+    mundanes = {}
     for room, (mundane, _recursive) in rooms.items():
         paths = solve_mundane(mundane)
+        mundanes[room] = paths
         print(room, paths)
+
+    print('---')
+    print_grid(rooms['T'][1])
+    print(open_edges_rec1(rooms['T'][1], mundanes))
 
 
 # Idea:
