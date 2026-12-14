@@ -230,21 +230,18 @@ if __name__ == '__main__':
         mundanes[room] = paths
     print(min_distance(mundanes['T']))
 
-    rec1s = {}
-    for room in rooms:
-        rec1 = solve_rec1(rooms['T'][1], mundanes)
-        rec1s[room] = rec1
+    prevs = mundanes
+    for i in range(9):
+        rec1s = {}
+        for room in rooms:
+            rec1 = solve_rec1(rooms['T'][1], prevs)
+            rec1s[room] = rec1
+        prevs = rec1s
+        print(i, min_distance(rec1s['T']))
     # print(rec1s)
-    print(min_distance(rec1s['T']))
     # sample: all 40s
     # input: all 1306s
 
-    rec2s = {}
-    for room in rooms:
-        rec2 = solve_rec1(rooms['T'][1], rec1s)
-        rec2s[room] = rec2
-    # print(rec2s)
-    print(min_distance(rec2s['T']))
     # sample: all 204s
     # input: all 24832s
 
