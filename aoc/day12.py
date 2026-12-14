@@ -24,14 +24,17 @@ def print_grid(g):
 def dijkstra(starts: set, nexts, ctx):
     distances = {}
     parents = {}  # TODO: could ditch parents if need be
-    fringe = [(0, s) for s in starts]
+    fringe = [(0, s, None) for s in starts]
     heapq.heapify(fringe)
     while fringe:
-        d0, s = heapq.heappop(fringe)
-        d_prev = distances.get(d0)
+        d0, s, parent = heapq.heappop(fringe)
+        d_prev = distances.get(s)
         if d_prev is not None and d_prev <= d0:
             continue  # already found a shorter path
+        if s == ((0, 2), ('right', 2)):
+            print(f'Setting d[{s}] =  {d0}, {d_prev=}')
         distances[s] = d0
+        parents[s] = parent
 
         # could check for termination here.
         for n, dn in nexts(ctx, s):
@@ -39,8 +42,7 @@ def dijkstra(starts: set, nexts, ctx):
             # could add early out for max distance here
             d_prev = distances.get(n)
             if d_prev is None or d < d_prev:
-                heapq.heappush(fringe, (d, n))
-                parents[n] = s
+                heapq.heappush(fringe, (d, n, s))
 
     return distances, parents
 
