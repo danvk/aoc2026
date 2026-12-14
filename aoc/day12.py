@@ -45,6 +45,17 @@ def dijkstra(starts: set, nexts, ctx):
     return distances, parents
 
 
+def trace(parents, ds, stop):
+    seq = [(ds.get(stop), stop)]
+    p = stop
+    while p:
+        p = parents.get(p)
+        if p:
+            seq.append((ds.get(p), p))
+    seq.reverse()
+    return seq
+
+
 DXDYs = [
     (-1, 0),
     (+1, 0),
@@ -143,11 +154,20 @@ def neighbors_rec1(ctx, pos):
         yield (((cx, cy), (new_side, new_offset)), d)
 
     # go from this cell to the next one over at cost 1.
-    for dx, dy in DXDYs:
-        n = cx + dx, cy + dy
-        c1 = g.get(n)
-        if not c1:
-            continue
+    if side == 'left':
+        dx, dy = -1, 0
+    elif side == 'right':
+        dx, dy = +1, 0
+    elif side == 'top':
+        dx, dy = 0, -1
+    elif side == 'bottom':
+        dx, dy = 0, +1
+    else:
+        raise ValueError(side)
+
+    n = cx + dx, cy + dy
+    c1 = g.get(n)
+    if c1:
         paths = mundanes[c1]
         opp_side = OPPOSITE_SIDE[side]
         opp_pair = (opp_side, offset)
@@ -211,19 +231,28 @@ if __name__ == '__main__':
     edges1 = open_edges_rec1(rooms['T'][1], mundanes)
     print(edges1)
     ctx = (rooms['T'][1], mundanes)
-    starts = set()
+    left_edges = {
+        pos for (side, full_offset), pos in edges1 if side == 'left'
+    }
+    right_edges = {
+        pos for (side, full_offset), pos in edges1 if side == 'right'
+    }
     for (side, full_offset), pos in edges1:
         if side != 'left':
             continue
         starts.add(pos)
 
     print('---')
-    print(starts)
+    print(left_edges)
     print('---')
-    paths, parents = dijkstra(starts, neighbors_rec1, ctx)
+    paths, parents = dijkstra(left_edges, neighbors_rec1, ctx)
+    # (('right', 22), ((4, 4), ('right', 2)))
     for k, v in paths.items():
-        print(k, ': ', v)
-
+        if k in right_edges:
+            print(k, ': ', v)
+    print('---')
+    for t in trace(parents, paths, ((4, 2), ('right', 2))):
+        print(t)
 
 
 # Idea:
