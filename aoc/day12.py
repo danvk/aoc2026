@@ -99,7 +99,8 @@ def solve_mundane(g):
             d = ds.get(coord2)
             if d:
                 outs[name2] = d
-        out[name] = outs
+        if outs:
+            out[name] = outs
     return out
 
 
@@ -116,12 +117,12 @@ def open_edges_rec1(g, mundanes):
     for y in range(h):
         edges.append((('left', y), (0, y)))
         edges.append((('right', y), (maxx, y)))
-    print(edges)
+    # print(edges)
     rec_edges = []
     for (side, side_pos), coord in edges:
         p = g.get(coord)
         rg = mundanes[p]
-        print(side, side_pos, coord, p, rg)
+        # print(side, side_pos, coord, p, rg)
         for (r_side, r_pos) in rg:
             if r_side == side:
                 x, y = coord
@@ -187,7 +188,8 @@ def solve_rec1(g, mundanes):
             d = ds.get(coord2)
             if d:
                 outs[name2] = d
-        out[name] = outs
+        if outs:
+            out[name] = outs
     return out
 
 
@@ -210,57 +212,11 @@ if __name__ == '__main__':
         mundane = parse_grid(chunk[2])
         rooms[room] = (mundane, recursive)
 
-
-    for room, (mundane, recursive) in rooms.items():
-        print(f'Room {room}:')
-        print('Mundane:')
-        print_grid(mundane)
-        print('Recursive:')
-        print_grid(recursive)
-
-    print('---')
-    g = rooms['T'][0]
-    starts = {(0, 2)}
-    ds, parents = dijkstra(starts, mundane_neighbors, g)
-    print(ds)
-    dg = {}
-    for p, c in g.items():
-        d = ds.get(p)
-        dg[p] = str(d) if d is not None else c
-
-    print_grid(dg)
-    # print(open_edges(g))
     mundanes = {}
     for room, (mundane, _recursive) in rooms.items():
         paths = solve_mundane(mundane)
         mundanes[room] = paths
-        # print(room, paths)
 
-    print('---')
-    print_grid(rooms['T'][1])
-    edges1 = open_edges_rec1(rooms['T'][1], mundanes)
-    print(edges1)
-    ctx = (rooms['T'][1], mundanes)
-    left_edges = {
-        pos for (side, full_offset), pos in edges1 if side == 'left'
-    }
-    right_edges = {
-        pos for (side, full_offset), pos in edges1 if side == 'right'
-    }
-    for (side, full_offset), pos in edges1:
-        if side != 'left':
-            continue
-        starts.add(pos)
-
-    print('---')
-    print(left_edges)
-    print('---')
-    paths, parents = dijkstra(left_edges, neighbors_rec1, ctx)
-    for k, v in paths.items():
-        if k in right_edges:
-            print(k, ': ', v)
-
-    print('---')
     t_rec1 = solve_rec1(rooms['T'][1], mundanes)
     print(t_rec1)
 
