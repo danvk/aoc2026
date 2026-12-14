@@ -31,8 +31,6 @@ def dijkstra(starts: set, nexts, ctx):
         d_prev = distances.get(s)
         if d_prev is not None and d_prev <= d0:
             continue  # already found a shorter path
-        if s == ((0, 2), ('right', 2)):
-            print(f'Setting d[{s}] =  {d0}, {d_prev=}')
         distances[s] = d0
         parents[s] = parent
 
@@ -248,19 +246,9 @@ if __name__ == '__main__':
     print(left_edges)
     print('---')
     paths, parents = dijkstra(left_edges, neighbors_rec1, ctx)
-    # (('right', 22), ((4, 4), ('right', 2)))
     for k, v in paths.items():
         if k in right_edges:
             print(k, ': ', v)
-    print('---')
-    for t in trace(parents, paths, ((4, 2), ('right', 2))):
-        print(t)
-
-    print('---')
-    print([*neighbors_rec1(ctx, ((0, 2), ('left', 2)))])
-    print([*neighbors_rec1(ctx, ((0, 2), ('right', 2)))])
-
-    print(paths[((0, 2), ('right', 2))])
 
 
 # Idea:
