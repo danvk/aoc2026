@@ -177,8 +177,18 @@ def neighbors_rec1(ctx, pos):
 
 
 def solve_rec1(g, mundanes):
-    # find all the open edges
-    pass
+    edges1 = open_edges_rec1(g, mundanes)
+    ctx = (g, mundanes)
+    out = {}
+    for name, coord in edges1:
+        ds, _parents = dijkstra({coord}, neighbors_rec1, ctx)
+        outs = {}
+        for name2, coord2 in edges1:
+            d = ds.get(coord2)
+            if d:
+                outs[name2] = d
+        out[name] = outs
+    return out
 
 
 if __name__ == '__main__':
@@ -224,7 +234,7 @@ if __name__ == '__main__':
     for room, (mundane, _recursive) in rooms.items():
         paths = solve_mundane(mundane)
         mundanes[room] = paths
-        print(room, paths)
+        # print(room, paths)
 
     print('---')
     print_grid(rooms['T'][1])
@@ -249,6 +259,10 @@ if __name__ == '__main__':
     for k, v in paths.items():
         if k in right_edges:
             print(k, ': ', v)
+
+    print('---')
+    t_rec1 = solve_rec1(rooms['T'][1], mundanes)
+    print(t_rec1)
 
 
 # Idea:
