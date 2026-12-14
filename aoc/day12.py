@@ -254,6 +254,12 @@ if __name__ == '__main__':
     for t in trace(parents, paths, ((4, 2), ('right', 2))):
         print(t)
 
+    print('---')
+    print([*neighbors_rec1(ctx, ((0, 2), ('left', 2)))])
+    print([*neighbors_rec1(ctx, ((0, 2), ('right', 2)))])
+
+    print(paths[((0, 2), ('right', 2))])
+
 
 # Idea:
 # x For each "mundane" grid, find the shortest paths between
