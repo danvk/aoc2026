@@ -93,6 +93,8 @@ def solve_mundane(g):
 
 
 def open_edges_rec1(g, mundanes):
+    # returns a list of:
+    # ((side, expanded offset), ((cell x, cell y), (side in cell, coord in cell)))
     edges = []
     maxx, maxy = max(g.keys())
     w, h = 1 + maxx, 1 + maxy
@@ -112,9 +114,46 @@ def open_edges_rec1(g, mundanes):
         for (r_side, r_pos) in rg:
             if r_side == side:
                 x, y = coord
-                rec_edges.append(((side, side_pos * w + r_pos), coord, (r_side, r_pos)))
-    rec_edges.sort()
+                rec_edges.append(((side, side_pos * w + r_pos), (coord, (r_side, r_pos))))
+    # rec_edges.sort()
     return rec_edges
+
+
+OPPOSITE_SIDE = {
+    'left': 'right',
+    'right': 'left',
+    'top': 'bottom',
+    'bottom': 'top'
+}
+
+
+def neighbors_rec1(ctx, pos):
+    g, mundanes = ctx
+    # pos is ((cell x, cell y), (side in cell, offset on side in cell))
+    (cx, cy), (side, offset) = pos
+
+    # possible paths are:
+    # move across cells in g at cost 1 if the sides line up.
+    # take all paths across the current cell.
+
+    # all paths across current cell
+    c1 = g[(cx, cy)]
+    paths = mundanes[c1][(side, offset)]
+    for (new_side, new_offset), d in paths.items():
+        yield (((cx, cy), (new_side, new_offset)), d)
+
+    # go from this cell to the next one over at cost 1.
+    for dx, dy in DXDYs:
+        n = cx + dx, cy + dy
+        c1 = g.get(n)
+        if not c1:
+            continue
+        paths = mundanes[c1]
+        opp_side = OPPOSITE_SIDE[side]
+        opp_pair = (opp_side, offset)
+        if opp_pair in paths:
+            yield ((n, (opp_side, offset)), 1)
+
 
 
 def solve_rec1(g, mundanes):
@@ -169,7 +208,22 @@ if __name__ == '__main__':
 
     print('---')
     print_grid(rooms['T'][1])
-    print(open_edges_rec1(rooms['T'][1], mundanes))
+    edges1 = open_edges_rec1(rooms['T'][1], mundanes)
+    print(edges1)
+    ctx = (rooms['T'][1], mundanes)
+    starts = set()
+    for (side, full_offset), pos in edges1:
+        if side != 'left':
+            continue
+        starts.add(pos)
+
+    print('---')
+    print(starts)
+    print('---')
+    paths, parents = dijkstra(starts, neighbors_rec1, ctx)
+    for k, v in paths.items():
+        print(k, ': ', v)
+
 
 
 # Idea:
