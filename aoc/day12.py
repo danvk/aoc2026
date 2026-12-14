@@ -193,6 +193,18 @@ def solve_rec1(g, mundanes):
     return out
 
 
+def min_distance(ds):
+    candidates = []
+    for (side, offset), targets in ds.items():
+        if side != 'left':
+            continue
+        for (side, offset2), d in targets.items():
+            if side == 'right':
+                candidates.append((d, offset, offset2))
+    return min(candidates)
+
+
+
 if __name__ == '__main__':
     chunks = [[]]
     for line in fileinput.input():
@@ -216,12 +228,26 @@ if __name__ == '__main__':
     for room, (mundane, _recursive) in rooms.items():
         paths = solve_mundane(mundane)
         mundanes[room] = paths
+    print(min_distance(mundanes['T']))
 
     rec1s = {}
     for room in rooms:
         rec1 = solve_rec1(rooms['T'][1], mundanes)
         rec1s[room] = rec1
-    print(rec1s)
+    # print(rec1s)
+    print(min_distance(rec1s['T']))
+    # sample: all 40s
+    # input: all 1306s
+
+    rec2s = {}
+    for room in rooms:
+        rec2 = solve_rec1(rooms['T'][1], rec1s)
+        rec2s[room] = rec2
+    # print(rec2s)
+    print(min_distance(rec2s['T']))
+    # sample: all 204s
+    # input: all 24832s
+
 
 
 # Idea:
