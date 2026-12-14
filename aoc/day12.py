@@ -217,8 +217,11 @@ if __name__ == '__main__':
         paths = solve_mundane(mundane)
         mundanes[room] = paths
 
-    t_rec1 = solve_rec1(rooms['T'][1], mundanes)
-    print(t_rec1)
+    rec1s = {}
+    for room in rooms:
+        rec1 = solve_rec1(rooms['T'][1], mundanes)
+        rec1s[room] = rec1
+    print(rec1s)
 
 
 # Idea:
