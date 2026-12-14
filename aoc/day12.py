@@ -262,3 +262,6 @@ if __name__ == '__main__':
 # - Significant variance in connectivity by room.
 #   Some have full, some have limited, some have none.
 #   That gives me some hope that this won't blow up.
+
+
+# 22197516894586 is too low
