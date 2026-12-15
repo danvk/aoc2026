@@ -2,6 +2,7 @@
 # https://adventofcode.com/2026/day/12
 import fileinput
 import heapq
+import sys
 
 
 def parse_grid(lines):
@@ -271,7 +272,7 @@ if __name__ == '__main__':
 
     prevs = mundanes
     levels = [mundanes]
-    for i in range(3):
+    for i in range(9):
         rec1s = {}
         for room in rooms:
             rec1 = solve_rec1(rooms[room][1], prevs)
@@ -279,6 +280,8 @@ if __name__ == '__main__':
         prevs = rec1s
         levels.append(rec1s)
         print(i, min_distance(rec1s['T']))
+
+    sys.exit(0)
 
     # Cross-check every room's level 1 (25x25 in the sample) grid.
     print('level 1, all rooms: room solver brute')
