@@ -270,31 +270,56 @@ if __name__ == '__main__':
     print(min_distance(mundanes['T']))
 
     prevs = mundanes
+    levels = [mundanes]
     for i in range(3):
         rec1s = {}
         for room in rooms:
-            rec1 = solve_rec1(rooms['T'][1], prevs)
+            rec1 = solve_rec1(rooms[room][1], prevs)
             rec1s[room] = rec1
         prevs = rec1s
+        levels.append(rec1s)
         print(i, min_distance(rec1s['T']))
+
+    # Cross-check every room's level 1 (25x25 in the sample) grid.
+    print('level 1, all rooms: room solver brute')
+    for room in rooms:
+        try:
+            mine = min_distance(levels[1][room])[0]
+        except ValueError:
+            mine = None
+        _size, brute = solve_expanded(rooms, room, 1)
+        flag = '' if mine == brute else '  <-- MISMATCH'
+        print(f'  {room}: {mine} {brute}{flag}')
+        g = expand_grid(rooms, room, 1)
+        # print_grid(g)
+        # print('----')
+
+    print('----')
+
+    room = 't'
+    t1 = levels[1][room]
+    g = expand_grid(rooms, room, 1)
+    print('mine:', t1)
 
     # Brute-force cross-check: expand the grid manually at each level.
     # Stops once the expanded grid would exceed ~1M cells.
-    level = 0
-    while True:
-        mw, mh = grid_size(rooms['T'][0])
-        rw, rh = grid_size(rooms['T'][1])
-        if (mw * rw ** level) * (mh * rh ** level) > 1_000_000:
-            break
-        size, d = solve_expanded(rooms, 'T', level)
-        print(f'brute force level {level} ({size[0]}x{size[1]}): {d}')
-        level += 1
+    # level = 0
+    # while True:
+    #     mw, mh = grid_size(rooms['T'][0])
+    #     rw, rh = grid_size(rooms['T'][1])
+    #     if (mw * rw ** level) * (mh * rh ** level) > 1_000_000:
+    #         break
+    #     size, d = solve_expanded(rooms, 'T', level)
+    #     print(f'brute force level {level} ({size[0]}x{size[1]}): {d}')
+    #     level += 1
     # print(rec1s)
     # sample: all 40s
     # input: all 1306s
 
     # sample: all 204s
     # input: all 24832s
+
+
 
 
 
