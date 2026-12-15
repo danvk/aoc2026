@@ -204,6 +204,45 @@ def min_distance(ds):
     return min(candidates)
 
 
+def grid_size(g):
+    maxx, maxy = max(g.keys())
+    return maxx + 1, maxy + 1
+
+
+def expand_grid(rooms, root, level):
+    """Manually expand the room to the given recursion level.
+
+    level 0 = root's mundane grid; level n = root's recursive grid expanded
+    n-1 more times, with each letter finally replaced by its mundane grid.
+    """
+    letters = {(0, 0): root}
+    for _ in range(level):
+        new = {}
+        for (x, y), c in letters.items():
+            rg = rooms[c][1]
+            w, h = grid_size(rg)
+            for (rx, ry), rc in rg.items():
+                new[(x * w + rx, y * h + ry)] = rc
+        letters = new
+    out = {}
+    for (x, y), c in letters.items():
+        mg = rooms[c][0]
+        w, h = grid_size(mg)
+        for (mx, my), mc in mg.items():
+            out[(x * w + mx, y * h + my)] = mc
+    return out
+
+
+def solve_expanded(rooms, root, level):
+    """Brute-force shortest left->right path across the fully expanded grid."""
+    g = expand_grid(rooms, root, level)
+    w, h = grid_size(g)
+    starts = {(0, y) for y in range(h) if g.get((0, y)) == '.'}
+    ds, _parents = dijkstra(starts, mundane_neighbors, g)
+    ends = [ds[(w - 1, y)] for y in range(h) if (w - 1, y) in ds]
+    return (w, h), min(ends) if ends else None
+
+
 
 if __name__ == '__main__':
     chunks = [[]]
@@ -231,13 +270,25 @@ if __name__ == '__main__':
     print(min_distance(mundanes['T']))
 
     prevs = mundanes
-    for i in range(9):
+    for i in range(3):
         rec1s = {}
         for room in rooms:
             rec1 = solve_rec1(rooms['T'][1], prevs)
             rec1s[room] = rec1
         prevs = rec1s
         print(i, min_distance(rec1s['T']))
+
+    # Brute-force cross-check: expand the grid manually at each level.
+    # Stops once the expanded grid would exceed ~1M cells.
+    level = 0
+    while True:
+        mw, mh = grid_size(rooms['T'][0])
+        rw, rh = grid_size(rooms['T'][1])
+        if (mw * rw ** level) * (mh * rh ** level) > 1_000_000:
+            break
+        size, d = solve_expanded(rooms, 'T', level)
+        print(f'brute force level {level} ({size[0]}x{size[1]}): {d}')
+        level += 1
     # print(rec1s)
     # sample: all 40s
     # input: all 1306s
