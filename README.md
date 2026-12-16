@@ -102,13 +102,9 @@ This is a neat algorithm, but it was a little fiddly to get it exactly right. I 
 
 ### Day 7
 
-```
-I'm flailing a bit here (`./aoc/day7.py input/day07/input.txt`). I'm thinking this should be reworked to represent the whole thing as a big system of equations. Each relationship in the input encodes two constraints, one for the x coordinate and one for the y coordinate. Change this to represent the whole thing as a matrix and use numpy to solve for "X" (x and y coordinate). That will at least tell whether I'm barking up the right tree. You can blow away all the existing code I have outside the parsing. It will be obsoleted by the numpy equation solving code. If that doesn't work, just tell me, don't tell me why. If there's an insight I'm missing, I'd like to have it myself rather than you having it for me.
-```
+> I'm flailing a bit here (`./aoc/day7.py input/day07/input.txt`). I'm thinking this should be reworked to represent the whole thing as a big system of equations. Each relationship in the input encodes two constraints, one for the x coordinate and one for the y coordinate. Change this to represent the whole thing as a matrix and use numpy to solve for "X" (x and y coordinate). That will at least tell whether I'm barking up the right tree. You can blow away all the existing code I have outside the parsing. It will be obsoleted by the numpy equation solving code. If that doesn't work, just tell me, don't tell me why. If there's an insight I'm missing, I'd like to have it myself rather than you having it for me.
 
-```
-Great. So now: why didn't my previous code work? Was there some relationship it was missing?
-```
+> Great. So now: why didn't my previous code work? Was there some relationship it was missing?
 
 ### Day 9
 
@@ -120,36 +116,22 @@ Great. So now: why didn't my previous code work? Was there some relationship it 
 
 ### Day 10
 
-```
-`./aoc/day10.py input/day10/sample1.txt` reports 22 when the AoC puzzle page says it should be 21. It also gets the other sample inputs wrong. I'm really struggling to see where the bug is. The algorithm seems correct, but something must be wrong. Help me spot it.
-```
+> `./aoc/day10.py input/day10/sample1.txt` reports 22 when the AoC puzzle page says it should be 21. It also gets the other sample inputs wrong. I'm really struggling to see where the bug is. The algorithm seems correct, but something must be wrong. Help me spot it.
 
-```
-Spell out more why moves and unmoves are different. Give me a concrete example. It seems like they should have similar dynamics.
-```
+> Spell out more why moves and unmoves are different. Give me a concrete example. It seems like they should have similar dynamics.
 
 ### Day 11
 
-```
-Add an appropriate header and give me a uv comand line to run @aoc/day11_test.py using pytest.
-```
+> Add an appropriate header and give me a uv comand line to run @aoc/day11_test.py using pytest.
 
-```
-I made a __init__.py. Does that simplify the setup?
-```
+> I made a __init__.py. Does that simplify the setup?
 
 ### Day 12
 
-```
-Add a function to @day12.py that expands the grid manually at each recursion level (see the adventofcode.com link for details) and finds the shortest path across the maze at each recursion level directly using dijkstra and mundane_neighbors. I want to check whether there's a discrepancy for the recursive solver at smaller grid sizes. I know it matches at recusion level with distance=40, but it diverges from the AoC result at level 8. Don't give me any spoilers, I want to solve this problem myself, I just want you to quickly implement this cross-check for me.
-```
+> Add a function to @day12.py that expands the grid manually at each recursion level (see the adventofcode.com link for details) and finds the shortest path across the maze at each recursion level directly using dijkstra and mundane_neighbors. I want to check whether there's a discrepancy for the recursive solver at smaller grid sizes. I know it matches at recusion level with distance=40, but it diverges from the AoC result at level 8. Don't give me any spoilers, I want to solve this problem myself, I just want you to quickly implement this cross-check for me.
 
-```
-Compare all of the 25x25 grids, not just T.
-```
+> Compare all of the 25x25 grids, not just T.
 
 ### Meta
 
-```
-I've collected all my stars this year. Look over some of the popular solutions for each day on the Advent of Code subreddit and compare them to mine. Are there any "clever bits" that I missed? For example, my approach to day 9 feels a little roundabout. And the input on day 12 seems degenerate, so maybe there's a more direct solution?
-```
+> I've collected all my stars this year. Look over some of the popular solutions for each day on the Advent of Code subreddit and compare them to mine. Are there any "clever bits" that I missed? For example, my approach to day 9 feels a little roundabout. And the input on day 12 seems degenerate, so maybe there's a more direct solution?
