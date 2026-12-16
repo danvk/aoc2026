@@ -112,17 +112,11 @@ Great. So now: why didn't my previous code work? Was there some relationship it 
 
 ### Day 9
 
-```
-Help me implement the "new idea" at the bottom of @aoc/day9.py . Rather than picking a single cell to explore in step(), try forcing every possibility for every cell, independently. If any cell only has a single possibility, fill that (and its implications) in and keep moving. Wrap the loop over all possible cells in tqdm so I can see if it has a chance of finishing in a reasonable amount of time. Don't offer suggestions about how to optimize the code or solve the puzzle, I want to figure that out myself. I just want your help refactoring.
-```
+> Help me implement the "new idea" at the bottom of @aoc/day9.py . Rather than picking a single cell to explore in step(), try forcing every possibility for every cell, independently. If any cell only has a single possibility, fill that (and its implications) in and keep moving. Wrap the loop over all possible cells in tqdm so I can see if it has a chance of finishing in a reasonable amount of time. Don't offer suggestions about how to optimize the code or solve the puzzle, I want to figure that out myself. I just want your help refactoring.
 
-```
-That didn't help so I've reverted the change. In `follow`, on @aoc/day9.py  line 175, I had to write `if n in seq` to check for a cycle, rather than `if n == seq[0]`. This surprised me because it meant that there were "improper" cycles, i.e. cycles that had a head before entering the cycle. This shouldn't be possible with the set of pipes in this problem, which always have two sides. There are no "T" junctions. This makes me wonder if `candidates` has a bug, where it incorrectly offers a candidate that would produce a "T" junction. Write some unit test for `candidates` using pytest. You'll have to create a new day9_test.py file. Determine whether there is such a bug. You can run tests wiht `uv run pytest aoc/day9_test.py`. As usual, try to avoid spoilers if there's a big insight you discover in the problem that I've missed. Focus narrowly on what I've asked you to do.
-```
+> That didn't help so I've reverted the change. In `follow`, on @aoc/day9.py  line 175, I had to write `if n in seq` to check for a cycle, rather than `if n == seq[0]`. This surprised me because it meant that there were "improper" cycles, i.e. cycles that had a head before entering the cycle. This shouldn't be possible with the set of pipes in this problem, which always have two sides. There are no "T" junctions. This makes me wonder if `candidates` has a bug, where it incorrectly offers a candidate that would produce a "T" junction. Write some unit test for `candidates` using pytest. You'll have to create a new day9_test.py file. Determine whether there is such a bug. You can run tests wiht `uv run pytest aoc/day9_test.py`. As usual, try to avoid spoilers if there's a big insight you discover in the problem that I've missed. Focus narrowly on what I've asked you to do.
 
-```
-Great. Put the __main__ guard in day9.py and fix the bug. And change `follow` to only look for "proper" cycles.
-```
+> Great. Put the __main__ guard in day9.py and fix the bug. And change `follow` to only look for "proper" cycles.
 
 ### Day 10
 
